@@ -12,6 +12,8 @@ Personalizável pelo jogador, inclusive na idade, mas já não era criança quan
 
 Nasceu e cresceu na região hoje perdida. Estudou na academia regional, e sua afinidade com o Éter lhe abriu as portas de uma academia de prestígio na mesma região.
 
+Sua família são os pais e um irmão mais novo. Pouco antes da catástrofe, ele aproveita um período de descanso para voltar à cidade natal e visitá-los.
+
 Viu a destruição de longe. Ficou gravemente ferido e perdeu a família e as duas academias. Uma equipe do governo o resgatou. Ele acredita ser um dos poucos sobreviventes e não sabe o que causou tudo.
 
 ### Magias
@@ -35,4 +37,5 @@ Aparecem ao longo da campanha, cada um com história e missões próprias. O jog
 
 - Nomes e personalidades de todos.
 - Se o protagonista já estudava na academia de prestígio ou ainda estava a caminho.
+- A relação do protagonista com o irmão mais novo.
 - Antagonistas.

@@ -6,7 +6,7 @@ O tema central é a decadência do mundo, não uma guerra por relíquias.
 
 ## 1. Prólogo
 
-O jogador conhece a região natal antes da catástrofe, em uma área limitada. Vive a rotina do protagonista ao lado do amigo de infância e do interesse amoroso, e aprende o combate por turnos.
+O protagonista volta à cidade natal em um período de descanso, para visitar os pais e o irmão mais novo. O jogador conhece a região antes da catástrofe, em uma área limitada. Vive a rotina do protagonista ao lado do amigo de infância e do interesse amoroso, e aprende o combate por turnos.
 
 ## 2. A catástrofe
 
