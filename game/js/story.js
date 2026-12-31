@@ -48,7 +48,7 @@ function refresh() { // monta moradores, pontos de interação e objetivo para a
     zn.push({ x: 10 * T, y: 13.4 * T, w: 18, h: 9, go: () => goMap('city', m.id && getMap('city').homeDoor[0], getMap('city').homeDoor[1] + 14, 0) }); if (q === 0) G.target = npc[0]; else G.target = { x: 10 * T, y: 13.4 * T, h: 18 };
   }
   if (m.id === 'yard') {
-    if (q === 5) { npc.push({ img: Foes.colosso(0), x: 20 * T, y: 14.2 * T, still: 1 }); npc.push(N('operaria', 6, 17.6, async () => { await say('operaria', 'Ele ligou sozinho! O pessoal do subsolo não responde e a porta está trancada por dentro!'); await say('operaria', 'Vou tirar os outros daqui. Tomem cuidado!'); })); zn.push({ x: 20 * T, y: 16 * T, w: 86, h: 110, go: colossus }); G.target = { x: 20 * T, y: 12 * T, h: 0 }; }
+    if (q === 5) { npc.push({ img: D('colosso', 60, 80), x: 20 * T, y: 14.2 * T, still: 1 }); npc.push(N('operaria', 6, 17.6, async () => { await say('operaria', 'Ele ligou sozinho! O pessoal do subsolo não responde e a porta está trancada por dentro!'); await say('operaria', 'Vou tirar os outros daqui. Tomem cuidado!'); })); zn.push({ x: 20 * T, y: 16 * T, w: 86, h: 110, go: colossus }); G.target = { x: 20 * T, y: 12 * T, h: 0 }; }
     if (q === 6) { sp.push({ x: m.lever[0], y: m.lever[1] + 4, h: 50, r: 30, talk: siren }); G.target = sp[0]; }
     npc.push(chest('d', 2.2, 19.8, 'tonico', 1));
   }
@@ -118,7 +118,7 @@ async function colossus() {
   await Promise.all([walkTo(d, -20, 16 * T, 170), walkTo(e, -20, 16.6 * T, 170)]); setQuest(6);
 }
 async function siren() {
-  await say(null, 'A alavanca está gelada. Você puxa com as duas mãos.'); Sound.fx('sirene'); await wait(900); await fade(1, 700); $('hud').hidden = true; S.q = 7; G.mode = 'scene'; let a = 0, goal = .12; G.scene = (g, W, H, t) => { a += (goal - a) * .012; Scenes.skyline(g, W, H, t, a); Scenes.rail(g, W, H); }; await fade(0, 900);
+  await say(null, 'A alavanca está gelada. Você puxa com as duas mãos.'); Sound.fx('sirene'); await wait(900); await fade(1, 700); $('hud').hidden = true; S.q = 7; G.mode = 'scene'; let a = 0, goal = .12; G.scene = (g, W, H, t, dt) => { a += (goal - a) * Math.min(1, dt * .75); Stage.vista(t, Math.max(.02, a), dt, 1); }; await fade(0, 900);
   await say(null, 'A sirene atravessa a cidade. Lá embaixo, portas se abrem. Gente começa a correr.'); await say('hero', 'Está funcionando. Vai dar tempo.'); goal = .45; Sound.fx('ruptura'); G.shake = 1.6; await wait(1200);
   await say(null, 'Então o céu se parte.'); await say(null, 'Não é um raio e não é fumaça. É um rasgo, e do outro lado alguma coisa se move.'); goal = 1; Sound.fx('ruptura'); G.shake = 2.4; await wait(1500);
   await say(null, 'As luzes se apagam bairro por bairro. A praça. A academia. A rua principal.'); await say(null, 'A casa de porta azul.'); await say('hero', ['Téo... Darian... Elyra!', 'Eu devia ter ido. Eu devia ter ido!', 'Elyra!'][S.flags.adeus || 0]);

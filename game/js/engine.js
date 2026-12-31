@@ -1,15 +1,14 @@
-// Motor: tela, entrada, diálogos, mapa, movimento e luz.
+// Motor: entrada, diálogos, mapa, movimento e marcadores.
 const $ = id => document.getElementById(id);
-const G = { mode: 'title', W: 480, H: 270, t: 0, scene: null, hero: { x: 0, y: 0, dir: 0, walk: 0, path: null, goal: null }, npcs: [], followers: [], trail: [], parts: [], maps: {}, map: null, cam: [0, 0], busy: 0, shake: 0, flash: 0, keys: {}, onKey: null, onTap: null };
-const NEW = () => ({ nome: '', look: { skin: 1, hair: 1, style: 0, coat: 0 }, q: 0, map: 'city', x: 26 * 16, y: 36 * 16, lamps: [0, 0, 0], inv: { tonico: 2, cha: 1 }, flags: {}, lv: 1 });
+const G = { mode: 'title', W: 480, H: 270, t: 0, scene: null, hero: { x: 0, y: 0, dir: 0, walk: 0, path: null, goal: null }, npcs: [], followers: [], trail: [], parts: [], maps: {}, map: null, busy: 0, shake: 0, flash: 0, keys: {}, onKey: null, onTap: null };
+const NEW = () => ({ nome: '', look: { skin: 1, hair: 6, style: 4, coat: 6 }, q: 0, map: 'city', x: 26 * 16, y: 36 * 16, lamps: [0, 0, 0], inv: { tonico: 2, cha: 1 }, flags: {}, lv: 1 });
 let S = NEW();
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const tela = $('tela'), view = tela.getContext('2d');
-let lightC = mk(8, 8);
 
+// A camada 2D usa unidades próprias (G.W x G.H) e é desenhada na resolução real da tela.
 function resize() {
-  const d = window.devicePixelRatio || 1, w = Math.round(innerWidth * d), h = Math.round(innerHeight * d), s = Math.max(1, Math.round(Math.max(Math.min(w / 440, h / 250), Math.min(w, h) / 270)));
-  G.S = s / d; G.W = Math.ceil(w / s); G.H = Math.ceil(h / s); tela.width = G.W; tela.height = G.H; tela.style.width = G.W * G.S + 'px'; tela.style.height = G.H * G.S + 'px'; tela.style.margin = 0; view.imageSmoothingEnabled = false; lightC = mk(G.W, G.H);
+  const d = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight, s = Math.max(.6, Math.max(Math.min(w / 440, h / 250), Math.min(w, h) / 270)); G.S = s; G.W = w / s; G.H = h / s; G.K = d * s; tela.width = Math.round(w * d); tela.height = Math.round(h * d); Stage.resize();
 }
 addEventListener('resize', resize); resize();
 
@@ -30,7 +29,7 @@ let held = null;
 const toView = e => [e.clientX / G.S, e.clientY / G.S];
 tela.addEventListener('pointerdown', e => {
   Sound.start(); const [x, y] = toView(e); if (G.onTap) return G.onTap(x, y); if (G.mode !== 'world' || G.busy) return;
-  const wx = x + G.cam[0], wy = y + G.cam[1], hit = spots().filter(s => Math.abs(s.x - wx) < 14 && wy > s.y - 34 && wy < s.y + 8).sort((a, b) => Math.hypot(a.x - wx, a.y - wy) - Math.hypot(b.x - wx, b.y - wy))[0];
+  const [wx, wy] = Stage.toMap(x, y), hit = spots().map(s => { const a = Stage.toView(s.x, s.y, 0), b = Stage.toView(s.x, s.y, (s.h || 32) / 17); return { s, d: Math.abs(x - a[0]), u: a[1] - b[1], ok: y < a[1] + 8 && y > b[1] - 6 }; }).filter(q => q.ok && q.d < Math.max(12, q.u * .4)).sort((a, b) => a.d - b.d).map(q => q.s)[0];
   if (hit) { if (near(hit)) return doTalk(hit); G.hero.path = findPath(hit.x, hit.y); G.hero.goal = hit; } else { held = [x, y]; G.hero.path = findPath(wx, wy); G.hero.goal = null; }
 });
 tela.addEventListener('pointermove', e => { if (held) held = toView(e); });
@@ -53,7 +52,7 @@ let typing = null;
 function say(who, text) { // who: chave de CAST, ou null para narração
   return new Promise(res => {
     G.busy++; const p = who && CAST[who], d = $('dlg'); d.hidden = false; d.className = p ? '' : 'nar';
-    if (p) { const f = $('face').getContext('2d'); f.drawImage(portrait(p), 0, 0); $('who').textContent = who === 'hero' ? S.nome : p.name; }
+    if (p) { const f = $('face').getContext('2d'); f.drawImage(portrait(p), 0, 0, 176, 176); $('who').textContent = who === 'hero' ? S.nome : p.name; }
     let i = 0; const el = $('txt'); el.textContent = ''; const done = () => { clearInterval(typing); el.textContent = text; i = text.length; d.className = (p ? '' : 'nar ') + 'fim'; };
     typing = setInterval(() => { i += 1; el.textContent = text.slice(0, i); if (i % 3 === 0 && p) Sound.fx('fala'); if (i >= text.length) done(); }, 17);
     const prev = G.onKey, pt = G.onTap, adv = () => { if (i < text.length) return done(); G.onKey = prev; G.onTap = pt; d.onclick = null; d.hidden = true; G.busy--; res(); };
@@ -71,7 +70,7 @@ function give(k, n = 1) { S.inv[k] = (S.inv[k] || 0) + n; Sound.fx('item'); toas
 
 /* ---------- Mapa ---------- */
 function getMap(id) {
-  if (G.maps[id]) return G.maps[id]; const m = Maps[id](); m.ground = paintGround(m); const gw = m.w * 2, gh = m.h * 2; m.gw = gw; m.gh = gh; m.grid = new Uint8Array(gw * gh);
+  if (G.maps[id]) return G.maps[id]; const m = Maps[id](); const gw = m.w * 2, gh = m.h * 2; m.gw = gw; m.gh = gh; m.grid = new Uint8Array(gw * gh);
   for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { const px = x * 8 + 4, py = y * 8 + 6; if (m.solid.some(([a, b, w, h]) => px + 5 > a && px - 5 < a + w && py > b && py - 5 < b + h)) m.grid[y * gw + x] = 1; }
   return G.maps[id] = m;
 }
@@ -98,7 +97,7 @@ function updateWorld(dt) {
   const h = G.hero, k = G.keys, v = (k.run ? 140 : 96) * dt;
   for (const n of [...G.npcs, ...G.followers, h]) if (n.auto && stepTo(n, n.auto.x, n.auto.y, n.auto.sp * dt)) { const r = n.auto.r; n.auto = null; n.walk = 0; r(); }
   if (!G.busy && !h.auto) {
-    if (held && G.t % .25 < dt) { h.path = findPath(held[0] + G.cam[0], held[1] + G.cam[1]); h.goal = null; }
+    if (held && G.t % .25 < dt) { h.path = findPath(...Stage.toMap(held[0], held[1])); h.goal = null; }
     let dx = (k.r ? 1 : 0) - (k.l ? 1 : 0), dy = (k.d ? 1 : 0) - (k.u ? 1 : 0), ox = h.x, oy = h.y;
     if (dx || dy) { const n = Math.hypot(dx, dy); dx *= v / n; dy *= v / n; if (!blocked(h.x + dx, h.y) || blocked(h.x, h.y)) h.x += dx; if (!blocked(h.x, h.y + dy) || blocked(h.x, h.y)) h.y += dy; h.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 3) : dy > 0 ? 0 : 1; }
     else if (h.path && h.path.length) { const [x, y] = h.path[0]; if (stepTo(h, x, y, v)) h.path.shift(); if (h.goal && near(h.goal)) { const g = h.goal; h.goal = null; h.path = null; doTalk(g); return; } }
@@ -110,51 +109,20 @@ function updateWorld(dt) {
   for (const n of G.npcs) if (n.path && !n.hold && !n.auto) { const [x, y] = n.path[n.pi || 0]; if (Math.hypot(h.x - n.x, h.y - n.y) < 15) { n.walk = 0; continue; } if (stepTo(n, x, y, 34 * dt)) n.pi = ((n.pi || 0) + 1) % n.path.length; } else if (n.hold) n.walk = 0;
 }
 
-/* ---------- Desenho do mapa ---------- */
-const AMB = [[250, 212, 190], [236, 186, 176], [184, 138, 172], [150, 112, 168], [122, 104, 168], [116, 98, 164], [138, 84, 136], [138, 74, 130]];
-function drawWorld(g, dt) {
-  const { map: m, hero: h, W, H, t } = G, mw = m.w * T, mh = m.h * T, top = m.top || 0;
-  let cx = Math.round(h.x - W / 2), cy = Math.round(h.y - 12 - H / 2); cx = mw < W ? Math.round((mw - W) / 2) : clamp(cx, 0, mw - W); cy = mh - top < H ? Math.round((mh + top - H) / 2) : clamp(cy, top, mh - H);
-  G.cam = [cx, cy]; R(g, '#0c0712', 0, 0, W, H); g.save(); if (m.top) { g.beginPath(); g.rect(-cx, m.top - cy, mw, mh); g.clip(); } g.translate(-cx, -cy); g.drawImage(m.ground, 0, 0); if (m.water && cy + H > m.water[1]) waterFx(g, m, cx, cy);
-  const list = []; for (const o of m.obj) if (o.x < cx + W && o.x + o.img.width > cx && o.y < cy + H && o.base > cy - 4) list.push(o);
-  for (const q of m.gears) list.push({ base: q.base, draw: () => gear(g, q.x, q.y, q.r, t * q.s, '#d29a45', 10) });
-  const actor = (n, spec) => list.push({ base: n.y, draw: () => { const s = sheet(spec)[n.dir || 0], f = n.walk ? [1, 0, 2, 0][(n.walk / 9 | 0) % 4] : 0; g.globalAlpha = .34; ell(g, '#0c0712', n.x, n.y - 1, 8, 3); g.globalAlpha = 1; g.drawImage(s[f], Math.round(n.x) - 10, Math.round(n.y) - 31); } });
-  for (const n of G.npcs) n.spec ? actor(n, n.spec) : list.push({ base: n.y, draw: () => g.drawImage(n.img, n.x - n.img.width / 2 | 0, n.y - n.img.height | 0) });
-  for (const f of G.followers) actor(f, f.spec); actor(h, CAST.hero); list.sort((a, b) => a.base - b.base);
-  for (const o of list) o.draw ? o.draw() : (o.train ? g.drawImage(o.img, o.x, o.y + (Math.sin(t * 9) > .8 ? 1 : 0)) : g.drawImage(o.img, o.x, o.y));
-  // fumaça e vapor
-  if (!calm || G.parts.length < 1) { if (Math.random() < dt * 60 * .5) { const s = m.smoke.filter(q => q[0] > cx - 60 && q[0] < cx + W + 20 && q[1] > cy - 30 && q[1] < cy + H + 60); if (s.length) { const [x, y, z] = s[Math.random() * s.length | 0]; G.parts.push({ x, y, vx: 5 + Math.random() * 5, vy: -11 - Math.random() * 6, r: 2 + z * 1.4, gr: 3 + z, l: 1, d: .34, c: S.q >= 6 ? '#8a5a86' : '#cdbfca' }); } } for (const [x, y] of m.vents) if ((t + x) % 4 < 1.1 && Math.random() < dt * 24) G.parts.push({ x: x + Math.random() * 6 - 3, y, vx: Math.random() * 6 - 3, vy: -24 - Math.random() * 12, r: 2, gr: 6, l: 1, d: 1, c: '#e8e4ee' }); if (S.q >= 6 && m.outdoor && Math.random() < dt * 40) G.parts.push({ x: cx + Math.random() * W, y: cy + H, vx: 0, vy: -26 - Math.random() * 40, r: 1.2, gr: 0, l: 1, d: .22, c: Math.random() < .5 ? '#ff5ac8' : '#7ef0ff', px: 1 }); }
-  G.parts = G.parts.filter(p => (p.l -= dt * p.d) > 0); for (const p of G.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.gr * dt; if (p.px) { R(g, p.c, p.x, p.y, 2, 2); continue; } g.globalAlpha = p.l * .5; ell(g, p.c, p.x, p.y, p.r, p.r * .8); } g.globalAlpha = 1; if (m.fount) { const [x, y] = m.fount; for (let i = 0; i < 22; i++) { const a = (t * .9 + i / 22) % 1, s = i % 2 ? 1 : -1, d = 13 + (i * 7 % 11); R(g, i % 3 ? '#8fe8f8' : '#fff', x + s * (6 + a * d), y - 26 - Math.sin(a * 3.14) * 9 + a * 26, 1, 2); } }
-  g.restore(); if (m.outdoor && !calm) airFx(g, m, cx, cy);
-  // luz
-  const amb = m.id === 'home' ? [176, 142, 150] : AMB[S.q] || AMB[7], L = lightC.g, dark = 1 - (amb[0] + amb[1] + amb[2]) / 765; L.globalCompositeOperation = 'source-over'; L.globalAlpha = 1; L.fillStyle = `rgb(${amb})`; L.fillRect(0, 0, W, H); L.globalCompositeOperation = 'lighter';
-  const off = S.q >= 6 && m.id !== 'home', vis = m.lights.filter(l => l.x + l.r > cx && l.x - l.r < cx + W && l.y + l.r > cy && l.y - l.r < cy + H);
-  for (const l of vis) { let a = clamp(dark * 1.7, .12, .8); if (l.lamp) a *= .94 + Math.sin(t * 7 + l.x) * .05; if ((S.q === 3 && l.odd) || off) a *= Math.sin(t * 13 + l.x) + Math.sin(t * 31 + l.y) > .1 ? 1 : .25; l.a = a; L.globalAlpha = a; const s = lightSprite(l.c, l.r); L.drawImage(s, l.x - l.r - cx | 0, l.y - l.r - cy | 0); }
-  L.globalAlpha = dark * .55; L.drawImage(lightSprite('#ffd8b0', 54), h.x - 54 - cx | 0, h.y - 68 - cy | 0);
-  g.globalCompositeOperation = 'multiply'; g.drawImage(lightC, 0, 0); g.globalCompositeOperation = 'lighter';
-  for (const l of vis) if (l.lamp || l.r > 80) { g.globalAlpha = l.a * .42; const r = l.lamp ? 20 : l.r * .4 | 0, s = lightSprite(l.c, r); g.drawImage(s, l.x - r - cx | 0, l.y - r - cy | 0); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-  if (m.outdoor && S.q < 2) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .05; for (let i = 0; i < 5; i++) { const x = ((i * 173 - cx * .6) % (W + 260) + W + 260) % (W + 260) - 60, w = 26 + i % 3 * 16; poly(g, '#ffc070', [[x, -4], [x + w, -4], [x + w - H * .5, H], [x - H * .5 - 20, H]]); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-  Arena.over(g, W, H); drawMarks(g, cx, cy);
-}
-function waterFx(g, m, cx, cy) { const [x0, y0, w, h] = m.water, t = G.t; for (let y = Math.max(0, cy - y0) | 0; y < h; y += 4) for (let i = 0; i < 26; i++) { const x = x0 + ((i * 61 + y * 37 + Math.sin(t * .7 + y) * 14 + t * (3 + y % 5)) % w); if (x < cx - 20 || x > cx + G.W) continue; const l = 5 + (i * 7 + y) % 13, f = Math.sin(t * 1.6 + i * 2 + y); if (f > -.1) R(g, f > .8 ? '#ffc070' : f > .5 ? '#5aa8c0' : '#2f6f8c', x, y0 + y, l, 1); } }
-// folhas ao vento e pássaros
-function airFx(g, m, cx, cy) {
-  const { W, H, t } = G; if (m.leaves) for (let i = 0; i < 26; i++) { const v = 12 + i % 5 * 5, X = ((i * 97 + t * v - cx) % (W + 40) + W + 40) % (W + 40) - 20, Y = ((i * 59 + t * (9 + i % 4 * 4) + Math.sin(t * 1.4 + i) * 12 - cy) % (H + 30) + H + 30) % (H + 30) - 15, f = Math.sin(t * 5 + i * 2) > 0; R(g, ['#d07a35', '#a8502f', '#eeaa4a'][i % 3], X, Y, f ? 3 : 2, f ? 2 : 3); }
-  if (S.q < 5) { const k = (t % 34) / 34; if (k < .5) for (let i = 0; i < 7; i++) { const x = -40 + k * 2 * (W + 160) - Math.abs(i - 3) * 11, y = H * .32 + (i - 3) * 9 - k * 60, w = Math.sin(t * 11 + i) > 0 ? 1 : -1; R(g, '#2a1c34', x, y, 2, 1); R(g, '#2a1c34', x - 3, y - w, 3, 1); R(g, '#2a1c34', x + 2, y - w, 3, 1); } }
-}
-function drawMarks(g, cx, cy) {
-  if (G.busy) return; const { W, H, t, hero: h } = G, tg = G.target, b = Math.sin(t * 5) * 2 | 0;
-  const n = nearest(); if (n) { const x = n.x - cx | 0, y = n.y - cy - (n.h || 40) + b; R(g, '#1b1126', x - 7, y - 7, 15, 14); R(g, '#f0c25a', x - 6, y - 6, 13, 12); R(g, '#fff0c4', x - 6, y - 6, 13, 1); poly(g, '#1b1126', [[x - 3, y + 7], [x + 4, y + 7], [x + .5, y + 11]]); const c = '#1b1126'; R(g, c, x - 2, y - 4, 2, 8); R(g, c, x - 2, y - 4, 6, 2); R(g, c, x - 2, y - 1, 5, 2); R(g, c, x - 2, y + 2, 6, 2); }
-  if (h.path && h.path.length && !h.goal) { const [x, y] = h.path[h.path.length - 1]; ell(g, '#7ef0ff', x - cx, y - cy, 5 + b, 2); }
-  if (tg && tg !== n) { const x = tg.x - cx, y = tg.y - cy - (tg.h || 40); if (x > 6 && x < W - 6 && y > 6 && y < H - 6) { poly(g, '#1b1126', [[x - 7, y - 9 + b], [x + 7, y - 9 + b], [x, y + 3 + b]]); poly(g, '#7ef0ff', [[x - 5, y - 8 + b], [x + 5, y - 8 + b], [x, y + b]]); } else { const a = Math.atan2(tg.y - h.y, tg.x - h.x), px = clamp(W / 2 + Math.cos(a) * W, 14, W - 14), py = clamp(H / 2 + Math.sin(a) * H, 40, H - 14), p = (r, o) => [px + Math.cos(a + o) * r, py + Math.sin(a + o) * r]; poly(g, '#1b1126', [p(11, 0), p(9, 2.4), p(9, -2.4)]); poly(g, '#7ef0ff', [p(8, 0), p(6, 2.4), p(6, -2.4)]); } }
+/* ---------- Marcadores por cima do 3D ---------- */
+function drawMarks(g) {
+  if (G.busy) return; const { W, H, t, hero: h } = G, tg = G.target, b = Math.sin(t * 5) * 2, up = q => (q.h || 40) / 16;
+  const n = nearest(); if (n) { const [x, y0] = Stage.toView(n.x, n.y, up(n)), y = y0 - 6 + b; g.shadowColor = '#0008'; g.shadowBlur = 8; g.fillStyle = '#1b1126'; g.beginPath(); g.roundRect(x - 9, y - 9, 18, 18, 5); g.fill(); g.shadowBlur = 0; g.fillStyle = '#e9b550'; g.beginPath(); g.roundRect(x - 7.6, y - 7.6, 15.2, 15.2, 4); g.fill(); poly(g, '#1b1126', [[x - 4, y + 8.5], [x + 4, y + 8.5], [x, y + 13]]); g.fillStyle = '#1b1126'; g.font = '700 12px Texto,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('E', x, y + .8); g.textBaseline = 'alphabetic'; }
+  if (h.path && h.path.length && !h.goal) { const [x, y] = Stage.toView(...h.path[h.path.length - 1]); g.strokeStyle = '#7ef0ff'; g.lineWidth = 1.6; g.beginPath(); g.ellipse(x, y, 7 + b, 4 + b * .5, 0, 0, 6.3); g.stroke(); }
+  if (tg && tg !== n) { const [x, y0, ok] = Stage.toView(tg.x, tg.y, up(tg)), y = y0 - 4, inside = ok && x > 8 && x < W - 8 && y > 12 && y < H - 8; if (inside) { poly(g, '#1b1126', [[x - 8, y - 10 + b], [x + 8, y - 10 + b], [x, y + 3 + b]]); poly(g, '#7ef0ff', [[x - 5.6, y - 8.6 + b], [x + 5.6, y - 8.6 + b], [x, y + b]]); } else { const a = Math.atan2(tg.y - h.y, tg.x - h.x), px = clamp(W / 2 + Math.cos(a) * W, 16, W - 16), py = clamp(H / 2 + Math.sin(a) * H, 56, H - 16), p = (r, o) => [px + Math.cos(a + o) * r, py + Math.sin(a + o) * r]; poly(g, '#1b1126', [p(12, 0), p(10, 2.4), p(10, -2.4)]); poly(g, '#7ef0ff', [p(9, 0), p(7, 2.4), p(7, -2.4)]); } }
 }
 
 let last = 0;
 function frame(now) {
-  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; G.t += dt; const g = view, { W, H } = G; g.save(); if (G.shake > 0) { G.shake -= dt; if (!calm) g.translate((Math.random() * 5 | 0) - 2, (Math.random() * 5 | 0) - 2); }
-  if (G.mode === 'world' && G.map) { updateWorld(dt); drawWorld(g, dt); } else if (G.mode === 'battle') Battle.draw(g, W, H, dt); else if (G.scene) G.scene(g, W, H, G.t);
-  g.restore(); if (G.flash > 0) { g.globalAlpha = Math.min(1, G.flash) * (calm ? .35 : 1); R(g, '#fff', 0, 0, W, H); g.globalAlpha = 1; G.flash -= dt * 1.6; }
   requestAnimationFrame(frame);
+  Stage.pace(now - last); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; G.t += dt; const g = view, { W, H } = G; g.setTransform(G.K, 0, 0, G.K, 0, 0); g.clearRect(0, 0, W, H); if (G.shake > 0) G.shake -= dt;
+  if (G.mode === 'world' && G.map) { updateWorld(dt); Stage.world(dt); drawMarks(g); } else if (G.mode === 'battle') Battle.draw(g, W, H, dt); else if (G.scene) G.scene(g, W, H, G.t, dt);
+  if (G.flash > 0) { g.globalAlpha = Math.min(1, G.flash) * (calm ? .35 : 1); R(g, '#fff', 0, 0, W, H); g.globalAlpha = 1; G.flash -= dt * 1.6; }
 }
 
 /* ---------- Salvar ---------- */
