@@ -29,6 +29,8 @@ function ending() {
 }
 $('bBag').onclick = e => { e.currentTarget.blur(); Sound.start(); openBag(); };
 $('bSom').onclick = e => { e.currentTarget.blur(); Sound.start(); $('bSom').textContent = 'Som: ' + (Sound.toggle() ? 'sim' : 'não'); };
+// Em telas de toque, quando o navegador deixa, um botão esconde as barras e usa a tela toda.
+if (document.fullscreenEnabled && matchMedia('(pointer:coarse)').matches) { const b = $('bTela'); b.hidden = false; b.onclick = () => { b.blur(); document.documentElement.requestFullscreen().catch(() => { b.hidden = true; }); }; addEventListener('fullscreenchange', () => { b.hidden = !!document.fullscreenElement; }); }
 addEventListener('pointerdown', () => Sound.start(), { once: true });
 function boot(d) { requestAnimationFrame(frame); if (d && d.s && d.s.nome && Maps[d.s.map]) load({ ...NEW(), ...d.s }); else title(); }
 const hot = window.claude && window.claude.hot;

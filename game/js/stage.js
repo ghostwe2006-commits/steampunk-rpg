@@ -76,7 +76,7 @@ const Stage = {};
   const W3 = newScene(17), acts = Cast(W3), built = {}, focus = V3(0, 0, 0), lead = V3(0, 0, 0), cv = V3(0, 0, 0); let cur = null, smoke, leaves, sparks, drops, sm = 0;
   smoke = swarm(W3, puffG, 170, { op: .5 }); leaves = swarm(W3, leafG, 60); sparks = swarm(W3, sparkG, 120, { basic: 1 }); drops = swarm(W3, sparkG, 60, { basic: 1 }); const birds = Array.from({ length: 7 }, () => { const m = geo(g => { g.faces([[[0, 0, -.1], [0, 0, .16], [.42, .06, -.05]], [[0, 0, -.1], [0, 0, .16], [-.42, .06, -.05]]], '#2a2038', null, 1); }).mesh(MAT.actor, true); W3.add(m); return m; });
   function setMap(m) { if (cur && cur.m === m) return; if (cur) { W3.remove(cur.root); } let b = built[m.id]; if (!b) { b = built[m.id] = Build.map(m); b.m = m; b.lg = new THREE.Group(); b.root.add(b.lg); for (const l of m.lights) { const x = l.x / T, z = l.y / T, y = l.h || 1.6, big = l.r / 62; l.pool = m.dentro && !l.lamp ? null : pool(b.lg, x, z + (l.lamp ? 0 : .2), l.c, 2.9 * big, l.lamp ? .42 : .34); l.halo = l.lamp || l.r > 90 ? halo(b.lg, x, y + (l.lamp && m.outdoor ? -.22 : 0), z, l.c, 1.9 * Math.min(1.6, big), .55) : null; } } cur = b; W3.add(b.root); sm = 0; smoke.l = []; }
-  const dist = () => { const a = innerWidth / innerHeight; return cur.m.dentro ? (a < .8 ? 17 : 13.5) : a < .8 ? 17.5 : innerHeight < 480 ? 13.5 : 15.5; };
+  const dist = () => { const a = innerWidth / innerHeight; return cur.m.dentro ? (a < .8 ? 17 : 13.5) : a < .8 ? 17.5 : innerHeight < 480 ? 12 : 15.5; };
   Stage.world = dt => {
     const m = G.map, h = G.hero, t = G.t; U.uTime.value = t; setMap(m); const D = m.mood ? m.mood : m.dentro ? HOMEM : DAY[Math.min(S.q, 6)]; mood(W3, D); const dark = D.lamp, off = m.ermo || S.q >= 6 && S.q < 8 && !m.dentro;
     // câmera

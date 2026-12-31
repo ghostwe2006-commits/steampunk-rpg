@@ -11,6 +11,7 @@ function resize() {
   const d = Math.min(1.5, devicePixelRatio || 1), w = innerWidth, h = innerHeight, s = Math.max(.6, Math.max(Math.min(w / 440, h / 250), Math.min(w, h) / 270)); G.S = s; G.W = w / s; G.H = h / s; G.K = d * s; tela.width = Math.round(w * d); tela.height = Math.round(h * d); Stage.resize();
 }
 addEventListener('resize', resize); resize();
+if (window.ResizeObserver) { let a = innerWidth + 'x' + innerHeight; new ResizeObserver(() => { const b = innerWidth + 'x' + innerHeight; if (b !== a) { a = b; resize(); } }).observe(document.documentElement); }
 
 /* ---------- Entrada ---------- */
 const OK = ['Enter', ' ', 'e', 'E'];
