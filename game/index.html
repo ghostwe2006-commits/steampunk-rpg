@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>RPG Steampunk: O Retorno</title>
+<meta name="claude:search" content="RPG steampunk em pixel art, jogável no navegador, com visão de cima. A pessoa volta de trem à cidade natal, explora ruas e casas, conversa com moradores, faz escolhas e luta por turnos com golpes no tempo certo. Prólogo jogável de um RPG de turnos, no estilo dos RPGs 16 bits.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="tela" aria-label="Cena do jogo"></canvas>
+<div id="fade"></div>
+<div id="hud" hidden>
+  <div id="obj"><b id="objT"></b><span id="objD"></span></div>
+  <div id="btns"><button id="bBag" type="button">Mochila</button><button id="bSom" type="button">Som: sim</button></div>
+</div>
+<div id="toast" role="status"></div>
+<div id="dlg" hidden><canvas id="face" width="72" height="72"></canvas><div id="dbox"><b id="who"></b><p id="txt"></p><i id="more"></i></div></div>
+<div id="opts" hidden></div>
+<div id="bat" hidden><div id="party"></div><div id="cmd"></div><p id="tip"></p></div>
+<div id="menu" hidden></div>
+<script src="js/util.js"></script>
+<script src="js/chars.js"></script>
+<script src="js/world.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/story.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
