@@ -8,7 +8,7 @@ const tela = $('tela'), view = tela.getContext('2d');
 
 // A camada 2D usa unidades próprias (G.W x G.H) e é desenhada na resolução real da tela.
 function resize() {
-  const d = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight, s = Math.max(.6, Math.max(Math.min(w / 440, h / 250), Math.min(w, h) / 270)); G.S = s; G.W = w / s; G.H = h / s; G.K = d * s; tela.width = Math.round(w * d); tela.height = Math.round(h * d); Stage.resize();
+  const d = Math.min(1.5, devicePixelRatio || 1), w = innerWidth, h = innerHeight, s = Math.max(.6, Math.max(Math.min(w / 440, h / 250), Math.min(w, h) / 270)); G.S = s; G.W = w / s; G.H = h / s; G.K = d * s; tela.width = Math.round(w * d); tela.height = Math.round(h * d); Stage.resize();
 }
 addEventListener('resize', resize); resize();
 
@@ -51,16 +51,16 @@ function pickList(el, opts, { back = false, hover, start = 0, keys = 0 } = {}) {
 let typing = null;
 function say(who, text) { // who: chave de CAST, ou null para narração
   return new Promise(res => {
-    G.busy++; const p = who && CAST[who], d = $('dlg'); d.hidden = false; d.className = p ? '' : 'nar';
+    G.busy++; const p = who && CAST[who], d = $('dlg'); d.hidden = false; G.fala = p || null; d.className = p ? '' : 'nar';
     if (p) { const f = $('face').getContext('2d'); f.drawImage(portrait(p), 0, 0, 176, 176); $('who').textContent = who === 'hero' ? S.nome : p.name; }
     let i = 0; const el = $('txt'); el.textContent = ''; const done = () => { clearInterval(typing); el.textContent = text; i = text.length; d.className = (p ? '' : 'nar ') + 'fim'; };
     typing = setInterval(() => { i += 1; el.textContent = text.slice(0, i); if (i % 3 === 0 && p) Sound.fx('fala'); if (i >= text.length) done(); }, 17);
-    const prev = G.onKey, pt = G.onTap, adv = () => { if (i < text.length) return done(); G.onKey = prev; G.onTap = pt; d.onclick = null; d.hidden = true; G.busy--; res(); };
+    const prev = G.onKey, pt = G.onTap, adv = () => { if (i < text.length) return done(); G.onKey = prev; G.onTap = pt; d.onclick = null; d.hidden = true; G.fala = null; G.busy--; res(); };
     G.onKey = k => { if (OK.includes(k)) adv(); }; G.onTap = adv; d.onclick = adv;
   });
 }
 async function choose(...labels) {
-  G.busy++; const el = $('opts'); el.hidden = false; const pt = G.onTap; G.onTap = () => {}; const d = $('dlg'); d.hidden = false; d.onclick = null; el.style.bottom = d.offsetHeight + 34 + 'px';
+  G.busy++; const el = $('opts'); el.hidden = false; const pt = G.onTap; G.onTap = () => {}; const d = $('dlg'); d.hidden = false; d.onclick = null; el.style.setProperty('--od', d.offsetHeight + 20 + 'px');
   const i = await pickList(el, labels.map(label => ({ label }))); el.hidden = true; d.hidden = true; G.onTap = pt; G.busy--; return i;
 }
 let toastT;
@@ -80,33 +80,40 @@ function findPath(tx, ty) {
   let sx = clamp(G.hero.x / 8 | 0, 0, gw - 1), sy = clamp((G.hero.y - 2) / 8 | 0, 0, gh - 1), ex = clamp(tx / 8 | 0, 0, gw - 1), ey = clamp((ty - 2) / 8 | 0, 0, gh - 1);
   const from = new Int32Array(gw * gh).fill(-1), q = [sy * gw + sx]; from[q[0]] = q[0]; let best = q[0], bd = 1e9;
   for (let h = 0; h < q.length; h++) { const c = q[h], x = c % gw, y = c / gw | 0, d = Math.hypot(x - ex, y - ey); if (d < bd) { bd = d; best = c; if (d === 0) break; } for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) { const a = x + i, b = y + j, n = b * gw + a; if (a < 0 || b < 0 || a >= gw || b >= gh || from[n] >= 0 || busy[n]) continue; if (i && j && (busy[y * gw + a] || busy[b * gw + x])) continue; from[n] = c; q.push(n); } }
-  const p = []; for (let c = best; from[c] !== c; c = from[c]) p.unshift([c % gw * 8 + 4, (c / gw | 0) * 8 + 6]); return p;
+  const p = []; for (let c = best; from[c] !== c; c = from[c]) p.unshift([c % gw * 8 + 4, (c / gw | 0) * 8 + 6]);
+  const livre = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3); for (let i = 1; i <= n; i++) { const x = lerp(a[0], b[0], i / n) / 8 | 0, y = (lerp(a[1], b[1], i / n) - 2) / 8 | 0; if (busy[y * gw + x]) return false; } return true; }, o = []; let a = [G.hero.x, G.hero.y]; for (let i = 0; i < p.length;) { let j = Math.min(p.length - 1, i + 40); while (j > i && !livre(a, p[j])) j--; o.push(a = p[j]); i = j + 1; } return o;
 }
 const spots = () => [...G.npcs.filter(n => n.talk), ...(G.spots || [])];
 const near = s => Math.hypot(s.x - G.hero.x, (s.y - G.hero.y) * 1.2) < (s.r || 26);
 const nearest = () => spots().filter(near).sort((a, b) => Math.hypot(a.x - G.hero.x, a.y - G.hero.y) - Math.hypot(b.x - G.hero.x, b.y - G.hero.y))[0];
 async function run(fn) { if (G.busy) return; G.busy++; G.hero.path = null; G.hero.goal = null; held = null; try { await fn(); } finally { G.busy--; } refresh(); save(); }
-function doTalk(s) { const h = G.hero; if (s.spec) { const dx = h.x - s.x, dy = h.y - s.y; s.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 3) : dy > 0 ? 0 : 1; s.hold = 1; } const dx = s.x - h.x, dy = s.y - h.y; h.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 3) : dy > 0 ? 0 : 1; h.walk = 0; run(async () => { await s.talk(s); s.hold = 0; }); }
+function doTalk(s) { const h = G.hero; if (s.spec) { const dx = h.x - s.x, dy = h.y - s.y; s.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 3) : dy > 0 ? 0 : 1; s.hold = 1; } const dx = s.x - h.x, dy = s.y - h.y; h.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 3) : dy > 0 ? 0 : 1; h.olhar = Math.atan2(dx, dy); if (s.spec) s.olhar = Math.atan2(-dx, -dy); run(async () => { await s.talk(s); s.hold = 0; s.olhar = undefined; }); }
 function tryTalk() { const s = nearest(); if (s) doTalk(s); }
 async function goMap(id, x, y, dir = 0) { G.busy++; Sound.fx('porta'); await fade(1, 280); enter(id, x, y, dir); await fade(0, 280); G.busy--; }
-function enter(id, x, y, dir = 0) { G.map = getMap(id); S.map = id; Object.assign(G.hero, { x, y, dir, path: null, goal: null, walk: 0 }); G.trail = []; G.followers.forEach(f => { f.x = x; f.y = y; }); G.parts = []; G.mode = 'world'; refresh(); }
-function stepTo(o, tx, ty, v) { const dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy); if (d <= v) { o.x = tx; o.y = ty; return true; } o.x += dx / d * v; o.y += dy / d * v; o.dir = Math.abs(dx) > Math.abs(dy) * .9 ? (dx > 0 ? 2 : 3) : dy > 0 ? 0 : 1; o.walk = (o.walk || 0) + v; return false; }
+function enter(id, x, y, dir = 0) { G.map = getMap(id); S.map = id; Object.assign(G.hero, { x, y, dir, path: null, goal: null, walk: 0, vx: 0, vy: 0, olhar: undefined }); G.trail = []; G.followers.forEach(f => { f.x = x; f.y = y; }); G.parts = []; G.mode = 'world'; refresh(); }
+function stepTo(o, tx, ty, v) { const dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy); if (d <= v) { o.x = tx; o.y = ty; return true; } o.x += dx / d * v; o.y += dy / d * v; o.dir = Math.abs(dx) > Math.abs(dy) * .9 ? (dx > 0 ? 2 : 3) : dy > 0 ? 0 : 1; o.olhar = undefined; return false; }
 async function walkTo(o, x, y, sp = 78) { return new Promise(r => { o.auto = { x, y, sp, r }; }); }
 
 function updateWorld(dt) {
-  const h = G.hero, k = G.keys, v = (k.run ? 140 : 96) * dt;
-  for (const n of [...G.npcs, ...G.followers, h]) if (n.auto && stepTo(n, n.auto.x, n.auto.y, n.auto.sp * dt)) { const r = n.auto.r; n.auto = null; n.walk = 0; r(); }
+  const h = G.hero, k = G.keys, vm = k.run ? 142 : 92;
+  for (const n of [...G.npcs, ...G.followers, h]) if (n.auto) { n.av = lerp(n.av || 0, n.auto.sp, 1 - Math.exp(-dt * 8)); if (stepTo(n, n.auto.x, n.auto.y, n.av * dt)) { const r = n.auto.r; n.auto = null; n.av = 0; r(); } }
   if (!G.busy && !h.auto) {
-    if (held && G.t % .25 < dt) { h.path = findPath(...Stage.toMap(held[0], held[1])); h.goal = null; }
-    let dx = (k.r ? 1 : 0) - (k.l ? 1 : 0), dy = (k.d ? 1 : 0) - (k.u ? 1 : 0), ox = h.x, oy = h.y;
-    if (dx || dy) { const n = Math.hypot(dx, dy); dx *= v / n; dy *= v / n; if (!blocked(h.x + dx, h.y) || blocked(h.x, h.y)) h.x += dx; if (!blocked(h.x, h.y + dy) || blocked(h.x, h.y)) h.y += dy; h.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 3) : dy > 0 ? 0 : 1; }
-    else if (h.path && h.path.length) { const [x, y] = h.path[0]; if (stepTo(h, x, y, v)) h.path.shift(); if (h.goal && near(h.goal)) { const g = h.goal; h.goal = null; h.path = null; doTalk(g); return; } }
-    const mv = Math.hypot(h.x - ox, h.y - oy); h.walk = mv > .05 ? h.walk + (h.path && h.path.length ? 0 : mv) : 0;
-    if (mv > .05) { G.trail.unshift([h.x, h.y]); if (G.trail.length > 90) G.trail.pop(); }
+    if (held && G.t % .2 < dt) { const p = findPath(...Stage.toMap(held[0], held[1])); if (p.length) h.path = p; h.goal = null; }
+    let dx = (k.r ? 1 : 0) - (k.l ? 1 : 0), dy = (k.d ? 1 : 0) - (k.u ? 1 : 0), tx = 0, ty = 0; const ox = h.x, oy = h.y;
+    if (dx || dy) { const n = Math.hypot(dx, dy); tx = dx / n * vm; ty = dy / n * vm; }
+    else if (h.path && h.path.length) {
+      let [x, y] = h.path[0], d = Math.hypot(x - h.x, y - h.y); const fimP = h.path.length === 1; if (d < (fimP ? 2 : 7)) { h.path.shift(); if (h.path.length) { [x, y] = h.path[0]; d = Math.hypot(x - h.x, y - h.y); } else d = 0; } if (d > .01 && h.path.length) { const v = fimP ? Math.min(vm, 24 + d * 7) : vm; tx = (x - h.x) / d * v; ty = (y - h.y) / d * v; }
+      if (h.goal && near(h.goal)) { const g = h.goal; h.goal = null; h.path = null; h.vx = h.vy = 0; doTalk(g); return; }
+      h.preso = Math.hypot(h.vx || 0, h.vy || 0) < 14 ? (h.preso || 0) + dt : 0; if (h.preso > .5) { h.preso = 0; h.path = h.goal && !h.tentou ? findPath(h.goal.x, h.goal.y) : null; h.tentou = !h.tentou; }
+    }
+    const q = 1 - Math.exp(-dt * (tx || ty ? 13 : 17)); h.vx = lerp(h.vx || 0, tx, q); h.vy = lerp(h.vy || 0, ty, q); if (!tx && !ty && Math.hypot(h.vx, h.vy) < 5) h.vx = h.vy = 0;
+    const mx = h.vx * dt, my = h.vy * dt, dentro = blocked(h.x, h.y); if (mx) { if (!blocked(h.x + mx, h.y) || dentro) h.x += mx; else h.vx *= .5; } if (my) { if (!blocked(h.x, h.y + my) || dentro) h.y += my; else h.vy *= .5; }
+    const mv = Math.hypot(h.x - ox, h.y - oy); if (mv > .05) { h.dir = Math.abs(h.vx) > Math.abs(h.vy) ? (h.vx > 0 ? 2 : 3) : h.vy > 0 ? 0 : 1; h.olhar = Math.atan2(h.vx, h.vy); const a = G.trail[0]; if (!a || Math.hypot(a[0] - h.x, a[1] - h.y) > 3) { G.trail.unshift([h.x, h.y]); if (G.trail.length > 60) G.trail.pop(); } }
     for (const z of G.zones || []) if (Math.abs(h.x - z.x) < z.w && Math.abs(h.y - z.y) < z.h) { run(z.go); break; }
-  }
-  G.followers.forEach((f, i) => { if (f.auto) return; const p = G.trail[Math.min(G.trail.length - 1, 13 * (i + 1))]; if (p && Math.hypot(p[0] - f.x, p[1] - f.y) > 3 && Math.hypot(h.x - f.x, h.y - f.y) > 17) stepTo(f, p[0], p[1], Math.max(v, 1)); else f.walk = 0; });
-  for (const n of G.npcs) if (n.path && !n.hold && !n.auto) { const [x, y] = n.path[n.pi || 0]; if (Math.hypot(h.x - n.x, h.y - n.y) < 15) { n.walk = 0; continue; } if (stepTo(n, x, y, 34 * dt)) n.pi = ((n.pi || 0) + 1) % n.path.length; } else if (n.hold) n.walk = 0;
+  } else if (!h.auto) h.vx = h.vy = 0;
+  // companheiros seguem o rastro, acelerando quando ficam para trás
+  G.followers.forEach((f, i) => { if (f.auto) return; const p = G.trail[Math.min(G.trail.length - 1, 7 * (i + 1))], d = p ? Math.hypot(p[0] - f.x, p[1] - f.y) : 0, alvo = p && d > 5 ? Math.min(165, d * 5.2) : 0; f.fv = lerp(f.fv || 0, alvo, 1 - Math.exp(-dt * 9)); if (p && d > 1.5 && f.fv > 6) { stepTo(f, p[0], p[1], f.fv * dt); f.olhar = undefined; } });
+  for (const n of G.npcs) if (n.path && !n.hold && !n.auto) { const [x, y] = n.path[n.pi || 0], perto = Math.hypot(h.x - n.x, h.y - n.y) < 17; n.pv0 = lerp(n.pv0 || 0, perto || n.pausa > 0 ? 0 : n.sp || 26, 1 - Math.exp(-dt * 6)); if (n.pausa > 0) { n.pausa -= dt; continue; } if (n.pv0 > 1 && stepTo(n, x, y, n.pv0 * dt)) { n.pi = ((n.pi || 0) + 1) % n.path.length; n.pausa = 1 + Math.random() * 2.5; } }
 }
 
 /* ---------- Marcadores por cima do 3D ---------- */

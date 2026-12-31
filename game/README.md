@@ -1,4 +1,4 @@
-# Protótipo jogável em 3D low-poly
+# Protótipo jogável em 3D
 
 Prólogo jogável do RPG, para navegador. Vai da volta para casa até a primeira sequência da catástrofe e dura de 15 a 20 minutos (estimativa).
 
@@ -31,7 +31,7 @@ A câmera vai para as costas de quem está no turno. As técnicas aparecem em ca
 | `js/world.js` | Os três mapas: prédios, objetos, colisões e luzes. |
 | `js/build.js` | Visual 3D dos prédios, dos objetos e do chão. |
 | `js/stage.js` | Câmera, luz, céu, partículas, arenas de combate e cenas da história. |
-| `js/kit.js` | Ferramentas de malha low-poly e o material usado em tudo. |
+| `js/kit.js` | Ferramentas de malha suave, as texturas geradas por código e o material usado em tudo. |
 | `js/audio.js` | Música e efeitos. |
 | `js/engine.js` | Movimento, diálogos, marcadores e salvamento. |
 | `js/main.js` | Título, criação de personagem, mochila e fim. |
