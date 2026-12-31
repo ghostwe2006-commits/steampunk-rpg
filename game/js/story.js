@@ -85,7 +85,7 @@ async function darian() {
   await fade(1, 300); const done = fade(0, 300);
   await Battle.run({ foes: ['automato'], party: ['hero'], bg: 'oficina', lesson: async r => {
     if (r === 1) { await say('darian', 'Quando atacar, um círculo vai se fechar no alvo. Aperte E, espaço ou clique quando os dois se encontrarem.'); await say('darian', 'Na vez dele é igual, só que para bloquear. No tempo perfeito, você quase não sente e ainda ganha PD.'); }
-    if (r === 2) { await say('darian', 'Viu a barrinha amarela dele? É a pressão. Encheu, a máquina solta vapor, perde a vez e leva mais dano.'); await say('darian', 'O seu Éter não move máquinas, mas sacode bem a caldeira delas. Tente a Faísca em Técnicas.'); }
+    if (r === 2) { await say('darian', 'Viu a barrinha amarela embaixo da vida dele? É a pressão. Encheu, a máquina solta vapor, perde a vez e leva mais dano.'); await say('darian', 'O seu Éter não move máquinas, mas sacode bem a caldeira delas. Tente a Faísca em Técnicas.'); }
   } }); await done;
   await fade(1, 300); S.lv = 2; enter('city', 63.2 * T, 23.6 * T, 1); await fade(0, 300);
   await say('darian', 'Meu autômato! Olha o estado dele! Que beleza!'); await say('darian', 'Elyra voltou para a cidade também. Está em frente à academia, resmungando com as lâmpadas da praça. Vá antes que ela desmonte uma.'); toast('Nível 2: +8 PV, +4 MN'); setQuest(2);

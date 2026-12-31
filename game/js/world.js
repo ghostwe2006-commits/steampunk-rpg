@@ -214,7 +214,7 @@ function put(m, img, x, base, solid, extra) { // x e base em pixels; solid = [dx
 }
 function putB(m, spec, x, base) {
   const b = building(spec); put(m, b.img, x - 6, base, null); m.solid.push([x, base - spec.wallH - spec.roofH * .55, spec.w, spec.wallH + spec.roofH * .55]);
-  for (const [a, c, r, k] of b.lights) m.lights.push({ x: x + a, y: base + c, r, c: k }); for (const [a, c, s] of b.smoke) m.smoke.push([x + a, base + c, s]); for (const [a, c, r, s] of b.gears) m.gears.push({ x: x + a, y: base + c, r, s, base: base + 1 });
+  for (const [a, c, r, k] of b.lights) m.lights.push({ x: x + a, y: base + c, r, c: k }); if (spec.shop) m.lights.push({ x: x + spec.shop[0] + spec.shop[1] / 2, y: base + 15, r: 50, c: '#ffa850' }); if (spec.door != null && spec.lit !== 0) m.lights.push({ x: x + spec.door + (spec.doorW || 18) / 2, y: base + 12, r: 30, c: '#ff9a45' }); for (const [a, c, s] of b.smoke) m.smoke.push([x + a, base + c, s]); for (const [a, c, r, s] of b.gears) m.gears.push({ x: x + a, y: base + c, r, s, base: base + 1 });
 }
 function putLamp(m, x, base, blue) { put(m, blue ? Props.lamp(1) : Props.lamp(0), x - 9, base, [6, 6, 4]); const l = { x, y: base - 40, r: blue ? 74 : 62, c: blue ? '#6fe4ff' : '#ffb25a', lamp: 1 }; m.lights.push(l); return l; }
 
@@ -265,6 +265,7 @@ const Maps = {
     // portão da fundição
     { const c = mk(34, 128), g = c.g; for (const y of [22, 96]) { bricks(g, 4, y, 20, 30, '#7d5a4c', rng(y)); R(g, '#d29a45', 2, y - 3, 24, 4); ell(g, '#ffc45e', 14, y - 7, 5, 5); } outline(c); put(m, c, 72 * P - 6, 28.2 * P, null); m.solid.push([72 * P, 19 * P, 24, 3.2 * P], [72 * P, 27.4 * P, 24, 16 * P]); }
     for (let x = 27; x < 74; x += 1.5) { const c = mk(25, 16), g = c.g; R(g, '#5a4a5e', 1, 2, 2, 13); R(g, '#d29a45', 0, 0, 4, 3); R(g, '#7a6a80', 2, 4, 23, 2); R(g, '#7a6a80', 2, 9, 23, 1); put(m, c, x * P, 42.7 * P, null); }
+    m.water = [27 * P, 43.8 * P, 47 * P, 4.2 * P]; m.fount = [36.5 * P, 26.5 * P]; m.leaves = 1;
     m.vents = [[28.5 * P, 24 * P], [51 * P, 26.4 * P], [62 * P, 24.4 * P], [36 * P, 39 * P], [14 * P, 25.5 * P]];
     return m;
   },

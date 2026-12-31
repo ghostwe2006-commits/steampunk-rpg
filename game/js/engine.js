@@ -38,14 +38,14 @@ addEventListener('pointerup', () => { held = null; }); addEventListener('pointer
 
 /* ---------- Interface ---------- */
 // Lista navegável por teclado e mouse. Resolve com o índice, ou -1 ao voltar.
-function pickList(el, opts, { back = false, hover, start = 0 } = {}) {
+function pickList(el, opts, { back = false, hover, start = 0, keys = 0 } = {}) {
   return new Promise(res => {
     el.innerHTML = ''; let k = Math.max(0, opts.findIndex((o, i) => i >= start && !o.off));
-    const bs = opts.map((o, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'op'; b.disabled = !!o.off; b.tabIndex = -1; const s = document.createElement('span'); s.textContent = o.label; b.append(s); if (o.cost) { const m = document.createElement('em'); m.textContent = o.cost; b.append(m); } b.onpointerenter = e => { if (!o.off && e.pointerType === 'mouse') { k = i; mark(); } }; b.onclick = () => { if (!o.off) end(i); }; el.append(b); return b; });
-    if (back) { const b = document.createElement('button'); b.type = 'button'; b.className = 'op'; b.tabIndex = -1; b.textContent = 'Voltar'; b.onclick = () => end(-1); b.onpointerenter = e => { if (e.pointerType === 'mouse') { k = opts.length; mark(); } }; el.append(b); bs.push(b); }
+    const bs = opts.map((o, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'op'; b.disabled = !!o.off; b.tabIndex = -1; const s = document.createElement('span'); s.textContent = o.label; b.append(s); if (keys) { const n = document.createElement('kbd'); n.textContent = i + 1; b.append(n); } if (o.sub) { const q = document.createElement('small'); q.textContent = o.sub; b.append(q); } if (o.cost) { const m = document.createElement('em'); m.textContent = o.cost; if (o.kind) m.className = o.kind; b.append(m); } b.onpointerenter = e => { if (!o.off && e.pointerType === 'mouse') { k = i; mark(); } }; b.onclick = () => { if (!o.off) end(i); }; el.append(b); return b; });
+    if (back) { const b = document.createElement('button'); b.type = 'button'; b.className = 'op volta'; b.tabIndex = -1; b.textContent = 'Voltar'; b.onclick = () => end(-1); b.onpointerenter = e => { if (e.pointerType === 'mouse') { k = opts.length; mark(); } }; el.append(b); bs.push(b); }
     const mark = () => { bs.forEach((b, i) => b.classList.toggle('on', i === k)); bs[k].scrollIntoView({ block: 'nearest' }); hover && hover(opts[k], k); };
     const prev = G.onKey, end = i => { G.onKey = prev; el.innerHTML = ''; hover && hover(null, -1); Sound.fx(i < 0 ? 'move' : 'ok'); res(i); }; el.cancelPick = end;
-    G.onKey = key => { const d = DIRK[key]; if (d === 'u' || d === 'd') { do k = (k + (d === 'd' ? 1 : bs.length - 1)) % bs.length; while (bs[k].disabled); Sound.fx('move'); mark(); } else if (OK.includes(key)) bs[k].click(); else if (back && (key === 'Escape' || key === 'Backspace')) end(-1); };
+    G.onKey = key => { const d = DIRK[key], nk = keys ? +key : 0; if (nk && nk <= opts.length) { if (!opts[nk - 1].off) end(nk - 1); return; } if ((d === 'l' || d === 'r') && el.classList.contains('cards')) { const j = d === 'r' ? k + 3 : k - 3; if (bs[j] && !bs[j].disabled && j < opts.length) { k = j; Sound.fx('move'); mark(); } return; } if (d === 'u' || d === 'd') { do k = (k + (d === 'd' ? 1 : bs.length - 1)) % bs.length; while (bs[k].disabled); Sound.fx('move'); mark(); } else if (OK.includes(key)) bs[k].click(); else if (back && (key === 'Escape' || key === 'Backspace')) end(-1); };
     mark();
   });
 }
@@ -115,7 +115,7 @@ const AMB = [[250, 212, 190], [236, 186, 176], [184, 138, 172], [150, 112, 168],
 function drawWorld(g, dt) {
   const { map: m, hero: h, W, H, t } = G, mw = m.w * T, mh = m.h * T, top = m.top || 0;
   let cx = Math.round(h.x - W / 2), cy = Math.round(h.y - 12 - H / 2); cx = mw < W ? Math.round((mw - W) / 2) : clamp(cx, 0, mw - W); cy = mh - top < H ? Math.round((mh + top - H) / 2) : clamp(cy, top, mh - H);
-  G.cam = [cx, cy]; R(g, '#0c0712', 0, 0, W, H); g.save(); if (m.top) { g.beginPath(); g.rect(-cx, m.top - cy, mw, mh); g.clip(); } g.translate(-cx, -cy); g.drawImage(m.ground, 0, 0);
+  G.cam = [cx, cy]; R(g, '#0c0712', 0, 0, W, H); g.save(); if (m.top) { g.beginPath(); g.rect(-cx, m.top - cy, mw, mh); g.clip(); } g.translate(-cx, -cy); g.drawImage(m.ground, 0, 0); if (m.water && cy + H > m.water[1]) waterFx(g, m, cx, cy);
   const list = []; for (const o of m.obj) if (o.x < cx + W && o.x + o.img.width > cx && o.y < cy + H && o.base > cy - 4) list.push(o);
   for (const q of m.gears) list.push({ base: q.base, draw: () => gear(g, q.x, q.y, q.r, t * q.s, '#d29a45', 10) });
   const actor = (n, spec) => list.push({ base: n.y, draw: () => { const s = sheet(spec)[n.dir || 0], f = n.walk ? [1, 0, 2, 0][(n.walk / 9 | 0) % 4] : 0; g.globalAlpha = .34; ell(g, '#0c0712', n.x, n.y - 1, 8, 3); g.globalAlpha = 1; g.drawImage(s[f], Math.round(n.x) - 10, Math.round(n.y) - 31); } });
@@ -124,7 +124,8 @@ function drawWorld(g, dt) {
   for (const o of list) o.draw ? o.draw() : (o.train ? g.drawImage(o.img, o.x, o.y + (Math.sin(t * 9) > .8 ? 1 : 0)) : g.drawImage(o.img, o.x, o.y));
   // fumaça e vapor
   if (!calm || G.parts.length < 1) { if (Math.random() < dt * 60 * .5) { const s = m.smoke.filter(q => q[0] > cx - 60 && q[0] < cx + W + 20 && q[1] > cy - 30 && q[1] < cy + H + 60); if (s.length) { const [x, y, z] = s[Math.random() * s.length | 0]; G.parts.push({ x, y, vx: 5 + Math.random() * 5, vy: -11 - Math.random() * 6, r: 2 + z * 1.4, gr: 3 + z, l: 1, d: .34, c: S.q >= 6 ? '#8a5a86' : '#cdbfca' }); } } for (const [x, y] of m.vents) if ((t + x) % 4 < 1.1 && Math.random() < dt * 24) G.parts.push({ x: x + Math.random() * 6 - 3, y, vx: Math.random() * 6 - 3, vy: -24 - Math.random() * 12, r: 2, gr: 6, l: 1, d: 1, c: '#e8e4ee' }); if (S.q >= 6 && m.outdoor && Math.random() < dt * 40) G.parts.push({ x: cx + Math.random() * W, y: cy + H, vx: 0, vy: -26 - Math.random() * 40, r: 1.2, gr: 0, l: 1, d: .22, c: Math.random() < .5 ? '#ff5ac8' : '#7ef0ff', px: 1 }); }
-  G.parts = G.parts.filter(p => (p.l -= dt * p.d) > 0); for (const p of G.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.gr * dt; if (p.px) { R(g, p.c, p.x, p.y, 2, 2); continue; } g.globalAlpha = p.l * .5; ell(g, p.c, p.x, p.y, p.r, p.r * .8); } g.globalAlpha = 1; g.restore();
+  G.parts = G.parts.filter(p => (p.l -= dt * p.d) > 0); for (const p of G.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.gr * dt; if (p.px) { R(g, p.c, p.x, p.y, 2, 2); continue; } g.globalAlpha = p.l * .5; ell(g, p.c, p.x, p.y, p.r, p.r * .8); } g.globalAlpha = 1; if (m.fount) { const [x, y] = m.fount; for (let i = 0; i < 22; i++) { const a = (t * .9 + i / 22) % 1, s = i % 2 ? 1 : -1, d = 13 + (i * 7 % 11); R(g, i % 3 ? '#8fe8f8' : '#fff', x + s * (6 + a * d), y - 26 - Math.sin(a * 3.14) * 9 + a * 26, 1, 2); } }
+  g.restore(); if (m.outdoor && !calm) airFx(g, m, cx, cy);
   // luz
   const amb = m.id === 'home' ? [176, 142, 150] : AMB[S.q] || AMB[7], L = lightC.g, dark = 1 - (amb[0] + amb[1] + amb[2]) / 765; L.globalCompositeOperation = 'source-over'; L.globalAlpha = 1; L.fillStyle = `rgb(${amb})`; L.fillRect(0, 0, W, H); L.globalCompositeOperation = 'lighter';
   const off = S.q >= 6 && m.id !== 'home', vis = m.lights.filter(l => l.x + l.r > cx && l.x - l.r < cx + W && l.y + l.r > cy && l.y - l.r < cy + H);
@@ -132,7 +133,14 @@ function drawWorld(g, dt) {
   L.globalAlpha = dark * .55; L.drawImage(lightSprite('#ffd8b0', 54), h.x - 54 - cx | 0, h.y - 68 - cy | 0);
   g.globalCompositeOperation = 'multiply'; g.drawImage(lightC, 0, 0); g.globalCompositeOperation = 'lighter';
   for (const l of vis) if (l.lamp || l.r > 80) { g.globalAlpha = l.a * .42; const r = l.lamp ? 20 : l.r * .4 | 0, s = lightSprite(l.c, r); g.drawImage(s, l.x - r - cx | 0, l.y - r - cy | 0); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-  drawMarks(g, cx, cy);
+  if (m.outdoor && S.q < 2) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .05; for (let i = 0; i < 5; i++) { const x = ((i * 173 - cx * .6) % (W + 260) + W + 260) % (W + 260) - 60, w = 26 + i % 3 * 16; poly(g, '#ffc070', [[x, -4], [x + w, -4], [x + w - H * .5, H], [x - H * .5 - 20, H]]); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+  Arena.over(g, W, H); drawMarks(g, cx, cy);
+}
+function waterFx(g, m, cx, cy) { const [x0, y0, w, h] = m.water, t = G.t; for (let y = Math.max(0, cy - y0) | 0; y < h; y += 4) for (let i = 0; i < 26; i++) { const x = x0 + ((i * 61 + y * 37 + Math.sin(t * .7 + y) * 14 + t * (3 + y % 5)) % w); if (x < cx - 20 || x > cx + G.W) continue; const l = 5 + (i * 7 + y) % 13, f = Math.sin(t * 1.6 + i * 2 + y); if (f > -.1) R(g, f > .8 ? '#ffc070' : f > .5 ? '#5aa8c0' : '#2f6f8c', x, y0 + y, l, 1); } }
+// folhas ao vento e pássaros
+function airFx(g, m, cx, cy) {
+  const { W, H, t } = G; if (m.leaves) for (let i = 0; i < 26; i++) { const v = 12 + i % 5 * 5, X = ((i * 97 + t * v - cx) % (W + 40) + W + 40) % (W + 40) - 20, Y = ((i * 59 + t * (9 + i % 4 * 4) + Math.sin(t * 1.4 + i) * 12 - cy) % (H + 30) + H + 30) % (H + 30) - 15, f = Math.sin(t * 5 + i * 2) > 0; R(g, ['#d07a35', '#a8502f', '#eeaa4a'][i % 3], X, Y, f ? 3 : 2, f ? 2 : 3); }
+  if (S.q < 5) { const k = (t % 34) / 34; if (k < .5) for (let i = 0; i < 7; i++) { const x = -40 + k * 2 * (W + 160) - Math.abs(i - 3) * 11, y = H * .32 + (i - 3) * 9 - k * 60, w = Math.sin(t * 11 + i) > 0 ? 1 : -1; R(g, '#2a1c34', x, y, 2, 1); R(g, '#2a1c34', x - 3, y - w, 3, 1); R(g, '#2a1c34', x + 2, y - w, 3, 1); } }
 }
 function drawMarks(g, cx, cy) {
   if (G.busy) return; const { W, H, t, hero: h } = G, tg = G.target, b = Math.sin(t * 5) * 2 | 0;
