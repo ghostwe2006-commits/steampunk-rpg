@@ -72,7 +72,7 @@ const Maps = {
     return m;
   },
   home() {
-    const m = newMap(20, 14, ' '); m.id = 'home'; m.seed = 21; fillT(m, 'w', 1, 4, 18, 9); 
+    const m = newMap(20, 14, ' '); m.id = 'home'; m.dentro = 1; m.seed = 21; fillT(m, 'w', 1, 4, 18, 9); 
     put(m, Props.stove(), 1.4 * T, 5.2 * T, [2, 34, 20]); put(m, Props.shelf(1), 4 * T - 4, 4.9 * T, [1, 38, 14]); put(m, Props.clock(), 7 * T, 4.9 * T, [2, 16, 12]); put(m, Props.shelf(2), 11.8 * T - 12, 4.9 * T, [1, 38, 14]); put(m, Props.bench2(), 14.6 * T, 5.3 * T, [1, 62, 20]);
     put(m, Props.bed('#3b6f7a'), 1.3 * T, 11 * T, [1, 28, 34]); put(m, Props.bed('#c9822f'), 3.6 * T, 11 * T, [1, 28, 34]); put(m, Props.table(), 8.4 * T, 10 * T, [1, 50, 22]); put(m, Props.chair(), 7.2 * T, 9.6 * T, [2, 12, 8]); put(m, Props.chair(), 11.9 * T, 9.6 * T, [2, 12, 8]);
     put(m, Props.sofa(), 14.8 * T, 9.8 * T, [1, 48, 18]); put(m, Props.plant(), 17.4 * T, 12.7 * T, [4, 14, 8]); put(m, Props.plant(), 1.3 * T, 12.8 * T, [4, 14, 8]); put(m, Props.crate(), 17.6 * T, 7.2 * T, [1, 18, 12]);

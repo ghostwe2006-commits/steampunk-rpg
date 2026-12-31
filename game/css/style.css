@@ -66,6 +66,7 @@ button:focus-visible{outline:2px solid var(--cy)!important;outline-offset:1px}
 .pd{display:flex;gap:2px;align-items:center;margin-top:4px;font-size:.72em;line-height:1}.pd i{flex:1;height:5px;border-radius:2px;background:#0008}.pd i.x{background:var(--brass)}.pd em{font-style:normal;color:var(--brass);margin-right:3px}.pd em.m{color:#7ec8ff;margin:0 0 0 5px;white-space:nowrap}
 #cmd{position:absolute;right:14px;bottom:92px;pointer-events:auto;display:grid;gap:5px;width:min(236px,25vw);transform:perspective(900px) rotateY(-9deg) rotateZ(-1.5deg);transform-origin:100% 100%}
 #cmd:empty{display:none}
+#cmd{max-height:calc(100vh - 170px);overflow:hidden auto;scrollbar-width:none}
 #cmd .op{display:block;min-height:38px;padding:5px 58px 5px 27px;background:linear-gradient(90deg,#140c1eee,#140c1eb8);border-radius:4px 12px 4px 12px;animation:entra .2s backwards cubic-bezier(.2,.8,.3,1)}
 #cmd .op:nth-child(2){animation-delay:.03s}#cmd .op:nth-child(3){animation-delay:.06s}#cmd .op:nth-child(4){animation-delay:.09s}#cmd .op:nth-child(n+5){animation-delay:.12s}
 @keyframes entra{from{opacity:0;transform:translateX(26px)}}
@@ -79,6 +80,7 @@ button:focus-visible{outline:2px solid var(--cy)!important;outline-offset:1px}
 #tip{position:absolute;right:14px;bottom:70px;margin:0;padding:2px 10px;background:#140c1ec4;border-radius:7px;text-align:right;max-width:min(400px,60vw);font-size:.86em;color:#f0dfc4}#tip:empty{display:none}
 #cmd:empty~#tip{right:auto;left:50%;transform:translateX(-50%);bottom:auto;top:62px;text-align:center}
 #vit{position:absolute;inset:9% 0 auto;display:grid;gap:1px;justify-items:center;text-shadow:0 2px 6px #000}#vit b{font:700 clamp(34px,4.6vw,62px)/1.1 Titulo,Georgia,serif;color:#ffd27a;text-shadow:0 3px 14px #000a}
+#cap{position:fixed;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:4px;text-align:center;padding:20px}#cap small{color:var(--brass);font-size:1.1em}#cap b{font:700 clamp(32px,5vw,64px)/1.1 Titulo,Georgia,serif;color:#ffd890}#cap span{color:var(--dim);font-size:1.1em}
 /* telas */
 #menu{position:fixed;inset:0;z-index:7;display:grid;place-items:center;overflow:auto;padding:14px;touch-action:auto}
 #menu.tit{place-items:end center;padding-bottom:6vh;background:linear-gradient(#0c071200 50%,#0c0712a0)}

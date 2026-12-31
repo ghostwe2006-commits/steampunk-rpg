@@ -21,20 +21,59 @@ const TECH = {
   chuva: { name: 'Chuva de Éter', mn: 14, dmg: 11, hits: 3, pr: 1, to: 'todos', fx: 'eter', desc: 'Três ondas em todos os inimigos.' },
   manto: { name: 'Manto de Éter', mn: 12, sh: 20, to: 'grupo', fx: 'cura', desc: 'Escudo de 20 para o grupo todo.' },
   alento: { name: 'Alento', mn: 9, heal: 30, to: 'aliado', fx: 'cura', desc: 'Recupera 30 PV de um aliado.' },
+  lanca: { name: 'Lança de Éter', mn: 13, dmg: 42, pr: 2, to: 'um', fx: 'eter', forma: 'raio', desc: 'Um golpe rápido e concentrado de Éter.' },
+  chuvaeter: { name: 'Queda do Éter', mn: 20, dmg: 17, hits: 2, pr: 2, to: 'todos', fx: 'eter', forma: 'chuva', desc: 'Duas ondas em todos os inimigos.' },
+  lembranca: { name: 'Lembrança', mn: 9, dmg: 14, pr: 2, to: 'um', fx: 'eter', cor: '#c8ff9a', marca: 1, desc: 'Conhecimento. O alvo exposto recebe 30% mais dano.' },
+  sutura: { name: 'Sutura', pv: 10, heal: 46, to: 'aliado', fx: 'cura', cor: '#ff5a6a', desc: 'Intenção. Íris paga 10 PV para curar 46 de alguém.' },
+  pulso: { name: 'Pulso', mn: 8, dmg: 23, pr: 3, to: 'um', fx: 'eter', cor: '#ff5a6a', desc: 'Dano e muita pressão ou desequilíbrio.' },
+  hemorragia: { name: 'Hemorragia', pv: 15, dmg: 30, pr: 1, to: 'um', drain: 1, voo: 1, fx: 'sangue', desc: 'Intenção. Cura o mesmo valor do dano causado.' },
+  transfusao: { name: 'Transfusão', mn: 15, heal: 26, to: 'grupo', fx: 'cura', cor: '#ff8a9a', desc: 'Recupera 26 PV do grupo todo.' },
+  promessa: { name: 'Promessa', mn: 24, heal: 58, to: 'grupo', fx: 'cura', cor: '#ffd0a0', desc: 'Vínculo. Recupera 58 PV do grupo todo.' },
+  muralha: { name: 'Muralha', pd: 3, sh: 26, to: 'grupo', fx: 'bloqueio', desc: 'Escudo de 26 para o grupo todo.' },
+  terremoto: { name: 'Terremoto', pd: 4, dmg: 28, pr: 3, to: 'todos', fx: 'golpe', desc: 'A marreta no chão. Acerta todos os inimigos.' },
+  locomotiva: { name: 'Locomotiva', pd: 5, dmg: 72, pr: 4, to: 'um', fx: 'critico', desc: 'Vínculo. Tudo o que Bento tem, de uma vez.' },
+  sussurro: { name: 'Sussurro', mn: 8, dmg: 18, pr: 3, to: 'um', fx: 'eter', cor: '#c8a0ff', marca: 1, desc: 'Expõe o alvo, que recebe 30% mais dano.' },
+  espinhos: { name: 'Espinhos', mn: 12, dmg: 14, hits: 3, pr: 1, to: 'um', fx: 'eter', forma: 'cristal', cor: '#b48aff', desc: 'Três disparos, um tempo para cada.' },
+  noite: { name: 'Véu da noite', mn: 12, sh: 22, to: 'grupo', fx: 'cura', cor: '#b48aff', desc: 'Escudo de 22 para o grupo todo.' },
+  eco: { name: 'Eco', mn: 16, dmg: 24, pr: 2, to: 'todos', fx: 'eter', cor: '#8a7aff', desc: 'Dano em todos os inimigos.' },
+  despedida: { name: 'Despedida', mn: 24, dmg: 66, pr: 3, to: 'um', fx: 'eter', forma: 'raio', cor: '#ffe0ff', desc: 'Vínculo. O feitiço que Nara não conseguiu usar uma vez.' },
   foco: { name: 'Respirar', gmn: 16, gpd: 1, to: 'eu', fx: 'cura', desc: 'Recupera 16 MN e 1 PD.' },
 };
 const FOE = {
   automato: { name: 'Autômato de treino', art: 'automato', m: 2.15, pv: 78, pm: 5, acts: [{ n: 'Soco de latão', d: 11 }, { n: 'Gancho', d: 13, ms: 760 }] },
   cao: { name: 'Vigia de latão', art: 'cao', m: 1.32, pv: 66, pm: 5, acts: [{ n: 'Mordida', d: 14, ms: 720 }, { n: 'Bote duplo', d: 9, hits: 2, ms: 640 }] },
-  colosso: { name: 'Colosso da fundição', art: 'colosso', m: 4, pv: 470, pm: 11, acts: [{ n: 'Martelada', d: 22 }, { n: 'Varredura', d: 15, all: 1 }, { charge: 1 }, { n: 'Golpe duplo', d: 14, hits: 2, ms: 680 }] },
+  vigiaMedo: { name: 'Vigia tomado', art: 'cao', tint: '#ff9ad8', m: 1.36, pv: 96, pm: 6, cor: '#ff5ac8', acts: [{ n: 'Mordida', d: 17, ms: 720 }, { n: 'Bote triplo', d: 8, hits: 3, ms: 560 }] },
+  autoMedo: { name: 'Autômato tomado', art: 'automato', tint: '#ffa0dc', m: 2.2, pv: 128, pm: 7, cor: '#ff5ac8', acts: [{ n: 'Soco cego', d: 19 }, { n: 'Dois murros', d: 12, hits: 2, ms: 640 }, { n: 'Jato de vapor', d: 13, all: 1, ms: 900 }] },
+  broca: { name: 'Perfuratriz', art: 'broca', big: 1, zz: 4.8, m: 4, pv: 660, pm: 12, cor: '#ff5ac8', forn: { n: 'Perfuração', d: 34, all: 1, ms: 1000 }, junta: 'A broca gira cada vez mais rápido! Encha a pressão antes do próximo turno, ou defenda.', acts: [{ n: 'Golpe de broca', d: 25 }, { n: 'Desabamento', d: 17, all: 1, ms: 920 }, { charge: 1 }, { n: 'Broca dupla', d: 15, hits: 2, ms: 660 }] },
+  enlutado: { name: 'Enlutado', art: CAST.enlutado, vivo: 1, fraco: 'golpe', m: 1.8, pv: 150, pm: 6, cor: '#b48aff', acts: [{ n: 'Lâmina de luto', d: 20, ms: 760 }, { n: 'Prece de sangue', d: 15, dreno: 1, cor: '#ff4a5a', ms: 820 }] },
+  espectro: { name: 'Espectro', art: 'espectro', vivo: 1, fraco: 'eter', m: 2.15, pv: 160, pm: 6, cor: '#8affe8', acts: [{ n: 'Garra fria', d: 21 }, { n: 'Lamento', d: 13, all: 1, mn: 5, ms: 920 }] },
+  lamento: { name: 'Lamento', art: 'lamento', vivo: 1, fraco: 'eter', m: 2.3, pv: 240, pm: 7, cor: '#ff8ae0', aura: '#ff8ae0', acts: [{ n: 'Abraço', d: 20, dreno: 1 }, { n: 'Voz conhecida', d: 15, all: 1, mn: 6, ms: 920 }] },
+  galhada: { name: 'Guardião da mata', art: 'galhada', vivo: 1, big: 1, zz: 4.4, m: 3, pv: 460, pm: 9, cor: '#ffd27a', aura: '#ffd27a', forn: { n: 'Inverno', d: 28, all: 1, ms: 980 }, junta: 'O guardião ergue os braços. Desequilibre antes do próximo turno, ou defenda.', acts: [{ n: 'Raiz', d: 24 }, { n: 'Vendaval', d: 16, all: 1, ms: 920 }, { charge: 1 }] },
+  cora: { name: 'Irmã Cora', art: CAST.cora, vivo: 1, fraco: 'golpe', m: 1.8, pv: 470, pm: 9, cor: '#ff8ae0', acts: [{ n: 'Corte ritual', d: 24, ms: 760 }, { n: 'Sangue por sangue', d: 18, dreno: 1, cor: '#ff4a5a' }, { n: 'Coro', d: 17, all: 1, ms: 920 }] },
+  memDarian: { name: 'Memória de Darian', art: CAST.ecoDarian, vivo: 1, tint: '#8ae8ff', fraco: 'eter', m: 1.8, pv: 380, pm: 9, cor: '#8ae8ff', acts: [{ n: 'Marretada', d: 25, ms: 780 }, { n: 'Marretada dupla', d: 15, hits: 2, ms: 620 }] },
+  memElyra: { name: 'Memória de Elyra', art: CAST.ecoElyra, vivo: 1, tint: '#8ae8ff', fraco: 'golpe', m: 1.8, pv: 310, pm: 8, cor: '#8ae8ff', acts: [{ n: 'Raio de Éter', d: 23, ms: 820 }, { n: 'Chuva de Éter', d: 17, all: 1, ms: 920 }] },
+  guardiao: { name: 'Bibliotecário', art: 'guardiao', vivo: 1, big: 1, zz: 4.4, m: 3.1, pv: 720, pm: 11, cor: '#c8ff9a', aura: '#c8ff9a', forn: { n: 'Página final', d: 38, all: 1, ms: 1000 }, junta: 'O Bibliotecário abre o último livro. Desequilibre antes do próximo turno, ou defenda.', acts: [{ n: 'Correção', d: 28 }, { n: 'Esquecimento', d: 18, all: 1, mn: 10, ms: 920 }, { charge: 1 }, { n: 'Nota de rodapé', d: 12, hits: 3, ms: 560 }] },
+  morto: { name: 'Morto que anda', art: CAST.morto, vivo: 1, fraco: 'golpe', m: 1.78, pv: 190, pm: 7, cor: '#ff5ac8', acts: [{ n: 'Mãos', d: 24, ms: 900 }, { n: 'Mordida', d: 18, dreno: 1, ms: 760 }] },
+  amaro: { name: 'Amaro', art: CAST.amaro, vivo: 1, fraco: 'golpe', m: 1.86, pv: 720, pm: 11, cor: '#ff5ac8', acts: [{ n: 'Ponteiro', d: 28, ms: 700 }, { n: 'Hora marcada', d: 20, all: 1, ms: 1000 }, { n: 'Tique-taque', d: 13, hits: 3, ms: 520 }, { n: 'Hora emprestada', d: 22, dreno: 1, cor: '#ff4a5a' }] },
+  voltou: { name: 'O que voltou', art: 'voltou', vivo: 1, big: 1, zz: 4.8, m: 3.9, pv: 1180, pm: 13, cor: '#ff4ac0', aura: '#ff4ac0', raiva: '#ff8ad8', forn: { n: 'O preço', d: 44, all: 1, ms: 1050 }, junta: 'Tudo fica em silêncio. Desequilibre antes do próximo turno, ou defenda.', acts: [{ n: 'Mão pequena', d: 30 }, { n: 'Canção de ninar', d: 21, all: 1, mn: 6, ms: 940 }, { charge: 1 }, { n: 'Papai', d: 14, hits: 3, ms: 560 }, { n: 'Fome', d: 24, dreno: 1 }] },
+  colosso: { name: 'Colosso da fundição', art: 'colosso', big: 1, zz: 4.7, m: 4, pv: 470, pm: 11, acts: [{ n: 'Martelada', d: 22 }, { n: 'Varredura', d: 15, all: 1 }, { charge: 1 }, { n: 'Golpe duplo', d: 14, hits: 2, ms: 680 }] },
+};
+// Atributos e técnicas de quem luta ao lado do jogador, por nível (n) e escolhas (f).
+const GENTE = {
+  hero: (n, f) => ({ pv: 84 + n * 8, mn: 38 + n * 4, atk: 15, tech: ['faisca', ...(n < 7 ? ['estilhaco'] : []), 'fluxo', 'impeto', 'concentrar', ...(f.intencao === 1 ? ['sangue'] : f.intencao === 0 ? ['veu'] : []), ...(n > 3 ? ['lanca'] : []), ...(n > 6 ? ['chuvaeter'] : []), ...(f.saber === 0 ? ['lembranca'] : [])] }),
+  darian: () => ({ pv: 112, mn: 0, atk: 18, tech: ['valvula', 'dupla', 'sobrecarga', 'remendo', 'blindar'] }),
+  elyra: () => ({ pv: 78, mn: 56, atk: 10, tech: ['raio', 'chuva', 'manto', 'alento', 'foco'] }),
+  iris: (n, f) => ({ pv: 62 + n * 8, mn: 30 + n * 4, atk: 11, tech: ['sutura', 'pulso', 'hemorragia', 'transfusao', 'foco', ...(f.l_iris > 2 ? ['promessa'] : [])] }),
+  bento: (n, f) => ({ pv: 104 + n * 10, mn: 0, atk: 18, tech: ['valvula', 'dupla', 'muralha', 'terremoto', 'remendo', ...(f.l_bento > 1 ? ['locomotiva'] : [])] }),
+  nara: (n, f) => ({ pv: 58 + n * 7, mn: 40 + n * 4, atk: 10, tech: ['sussurro', 'espinhos', 'noite', 'eco', 'foco', ...(f.l_nara > 0 ? ['despedida'] : [])] }),
 };
 const TINT = { oficina: '#ffc27a', rua: '#8fd8ff', fundicao: '#ff9a4a' };
 const Battle = {
   party: [], foes: [], pops: [], ring: null, tw: [], cur: null, aim: null, focus: null, stats: {},
   member(id) {
-    const B = { hero: { pv: 84 + S.lv * 8, mn: 38 + S.lv * 4, atk: 15, tech: ['faisca', 'estilhaco', 'fluxo', 'impeto', 'concentrar', ...(S.flags.intencao === 1 ? ['sangue'] : S.flags.intencao === 0 ? ['veu'] : [])] }, darian: { pv: 112, mn: 0, atk: 18, tech: ['valvula', 'dupla', 'sobrecarga', 'remendo', 'blindar'] }, elyra: { pv: 78, mn: 56, atk: 10, tech: ['raio', 'chuva', 'manto', 'alento', 'foco'] } }[id];
+    const B = GENTE[id](S.lv, S.flags);
     let { pv, mn } = B, pd = 1; if (id === 'hero') { if (S.flags.irmao === 0) pv += 14; if (S.flags.irmao === 1) pd += 2; if (S.flags.irmao === 2) mn += 10; }
-    return { id, name: id === 'hero' ? S.nome : CAST[id].name, pv, max: pv, mn, mmax: mn, pd, atk: B.atk, tech: B.tech, shield: 0, hit: 0, pose: 'parado', x: 0, z: 0 };
+    return { id, name: id === 'hero' ? S.nome : CAST[id].name.split(' ').pop(), pv, max: pv, mn, mmax: mn, pd, atk: B.atk, tech: B.tech, shield: 0, hit: 0, pose: 'parado', x: 0, z: 0 };
   },
   async run(o) {
     for (;;) {
@@ -43,9 +82,9 @@ const Battle = {
     }
   },
   async fight({ foes, party, bg, song, intro, lesson, half }) {
-    G.busy++; this.bg = bg; this.party = party.map(id => this.member(id)); this.foes = foes.map(k => ({ ...FOE[k], k, max: FOE[k].pv, p: 0, hit: 0, turn: 0, rage: 0 })); this.pops = []; this.tw = []; this.gelo = this.soco = 0; this.ring = null; this.cur = null; this.aim = null; this.stats = { maior: 0, perf: 0, bloq: 0 };
-    const px = { 1: [0], 2: [-1.4, 1.4], 3: [0, -2.7, 2.7] }[party.length], fx = foes.length > 1 ? [-1.1, 1.2] : [0];
-    this.party.forEach((p, i) => { p.x = p.hx = px[i]; p.z = p.hz = i ? 1 : 0; }); this.foes.forEach((f, i) => { f.x = f.hx = fx[i]; f.z = f.hz = f.k === 'colosso' ? 4.7 : 4 + i * .3; });
+    G.busy++; this.bg = bg; this.party = party.map(id => this.member(id)); this.foes = foes.map(k => ({ ...FOE[k], k, max: FOE[k].pv, p: 0, hit: 0, turn: 0, rage: 0 })); this.pops = []; this.tw = []; this.gelo = this.soco = 0; this.ring = null; this.marca = null; this.cur = null; this.aim = null; this.stats = { maior: 0, perf: 0, bloq: 0 };
+    const px = { 1: [0], 2: [-1.4, 1.4], 3: [0, -2.7, 2.7] }[party.length], fx = [[0], [-1.1, 1.2], [-1.9, 0, 1.9]][foes.length - 1];
+    this.party.forEach((p, i) => { p.x = p.hx = px[i]; p.z = p.hz = i ? 1 : 0; }); this.foes.forEach((f, i) => { f.x = f.hx = fx[i]; f.z = f.hz = f.zz || 4 + i * .3; });
     Arena.load(bg); this.alvo = null; this.shot('geral'); Arena.snap(); Sound.play(song || 'luta'); G.flash = .8; $('hud').hidden = true; G.mode = 'battle'; $('bat').hidden = false; $('cmd').innerHTML = ''; this.ui(); this.tip(''); await wait(700); if (intro) await intro(); this.ui();
     let round = 0, res;
     while (!res) {
@@ -70,7 +109,7 @@ const Battle = {
     if (o.kind === 'costas') { ax = u.x; az = u.z; d = tall ? 2.9 : 2.7; sx = tall ? .27 : .22; h = tall ? 1.6 : 1.45; }
     else if (o.kind === 'golpe') { ax = u.x; az = u.z; d = tall ? 4 : 3.3; sx = tall ? .4 : .32; h = tall ? 1.5 : 1.35; }
     else if (o.kind === 'defesa') { ax = u.x; az = u.z; d = tall ? 3.5 : 3.2; sx = tall ? .36 : .33; h = 1.35; }
-    else if (o.kind === 'inimigo') { ax = u.x; az = u.z; d = u.k === 'colosso' ? 4.1 : 3; sx = .5; h = 1.1; yawK = 0; }
+    else if (o.kind === 'inimigo') { ax = u.x; az = u.z; d = u.big ? u.m + .1 : 3; sx = .5; h = 1.1; yawK = 0; }
     else if (o.kind === 'vitoria') { const n = this.party.length; d = (n > 2 ? 6.4 : n > 1 ? 4.8 : 3.9) * (tall ? n > 1 ? 1.35 : 1.05 : 1); return { x: Math.sin(G.t * .3) * .5, z: d, h: 1.25, yaw: Math.PI, F, hor: Math.round(H * .42) }; }
     else { ax = 0; az = 0; d = 4.2; sx = .4; h = 1.75; yawK = .5; }
     const yaw = Math.atan2(tx - ax, Math.max(1.6, tz - az)) * yawK * .8 - (o.kind === 'costas' ? (tall ? .04 : .07) : o.kind === 'golpe' ? .42 : 0), rx = (sx - .5) * W * d / F, c = Math.cos(yaw), s = Math.sin(yaw);
@@ -80,7 +119,7 @@ const Battle = {
   ui() {
     const A = this.party.filter(p => p.pv > 0), E = this.foes.filter(f => f.pv > 0), i = Math.max(0, A.indexOf(this.cur)), k = E.indexOf(this.act), seq = this.act ? [...E.slice(Math.max(0, k)), ...A, ...E] : [...A.slice(i), ...E, ...A], ord = $('order'); ord.innerHTML = '';
     seq.slice(0, 6).forEach(u => { const c = document.createElement('canvas'); c.width = 160; c.height = 90; c.className = u.k ? 'foe' : ''; const g = c.getContext('2d'); g.drawImage(u.k ? foeFace(u.k, u.rage) : portrait(CAST[u.id]), 8, 50, 160, 90, 0, 0, 160, 90); ord.append(c); });
-    $('foes').innerHTML = this.foes.map(f => f.pv > 0 ? `<div class="fo ${f.k === 'colosso' ? 'boss' : ''} ${this.aim === f ? 'on' : ''}"><div class="fb"><i style="width:${f.pv / f.max * 100}%"></i></div><div class="fp ${f.st ? 'cheio' : ''}">${Array.from({ length: f.pm }, (_, i) => `<i class="${i < f.p ? 'x' : ''}"></i>`).join('')}</div><span>${f.name}${this.foes.length > 1 ? ' ' + 'AB'[this.foes.indexOf(f)] : ''}</span></div>` : '').join('');
+    $('foes').innerHTML = this.foes.map(f => f.pv > 0 ? `<div class="fo ${f.big ? 'boss' : ''} ${this.aim === f ? 'on' : ''}"><div class="fb"><i style="width:${f.pv / f.max * 100}%"></i></div><div class="fp ${f.st ? 'cheio' : ''}">${Array.from({ length: f.pm }, (_, i) => `<i class="${i < f.p ? 'x' : ''}"></i>`).join('')}</div><span>${f.name}${this.foes.length > 1 ? ' ' + 'ABC'[this.foes.indexOf(f)] : ''}</span></div>` : '').join('');
     const box = $('party'); if (box.children.length !== this.party.length || box.dataset.k !== this.party.map(p => p.name).join()) { box.dataset.k = this.party.map(p => p.name).join(); box.innerHTML = this.party.map(() => '<div class="pc"><canvas width="176" height="176"></canvas><div><b></b><p><strong></strong><small></small></p><div class="bar"><i></i></div><div class="bar mn"><i></i></div><div class="pd"></div></div></div>').join(''); this.party.forEach((p, i) => box.children[i].querySelector('canvas').getContext('2d').drawImage(portrait(CAST[p.id]), 0, 0, 176, 176)); }
     this.party.forEach((p, i) => { const e = box.children[i], q = s => e.querySelector(s); e.className = `pc${this.cur === p || this.aim === p ? ' on' : ''}${p.pv <= 0 ? ' ko' : ''}`; q('b').textContent = p.name; q('strong').textContent = p.pv; q('small').textContent = `/${p.max}${p.shield ? ' +' + p.shield : ''}`; q('.bar i').style.width = p.pv / p.max * 100 + '%'; q('.mn').style.visibility = p.mmax ? '' : 'hidden'; q('.mn i').style.width = p.mmax ? p.mn / p.mmax * 100 + '%' : 0; q('.pd').innerHTML = `<em>${p.pd}</em>` + Array.from({ length: 6 }, (_, k) => `<i class="${k < p.pd ? 'x' : ''}"></i>`).join('') + (p.mmax ? `<em class="m">MN ${p.mn}</em>` : ''); });
   },
@@ -88,7 +127,7 @@ const Battle = {
   async target(kind) {
     const L = kind === 'um' ? this.foes.filter(f => f.pv > 0) : this.party; if (kind === 'um' && L.length === 1) return L[0];
     G.onTap = (x, y) => { if (kind !== 'um') return; const i = L.findIndex(f => Math.abs(f.px - x) < f.ph * .5 && y < f.py && y > f.py - f.ph); if (i >= 0) $('cmd').cancelPick(i); };
-    const i = await this.menu(L.map(q => ({ label: q.name + (kind === 'um' && L.length > 1 ? ' ' + 'AB'[this.foes.indexOf(q)] : ''), cost: q.pv + ' PV', tip: 'Escolha o alvo.' })), true, (o, i) => { this.aim = L[i] || null; this.ui(); }, 'alvo'); G.onTap = null; this.aim = null; this.ui(); return i < 0 ? null : L[i];
+    const i = await this.menu(L.map(q => ({ label: q.name + (kind === 'um' && L.length > 1 ? ' ' + 'ABC'[this.foes.indexOf(q)] : ''), cost: q.pv + ' PV', tip: 'Escolha o alvo.' })), true, (o, i) => { this.aim = L[i] || null; this.ui(); }, 'alvo'); G.onTap = null; this.aim = null; this.ui(); return i < 0 ? null : L[i];
   },
   async turn(p) {
     for (;;) {
@@ -99,34 +138,35 @@ const Battle = {
         const i = await this.menu(p.tech.map(k => { const t = TECH[k]; return { label: t.name, sub: t.desc, cost: t.mn ? t.mn + ' MN' : t.pd ? t.pd + ' PD' : t.pv ? t.pv + ' PV' : '0', kind: t.mn ? 'mn' : t.pd ? 'pd' : t.pv ? 'pv' : 'mn', off: (t.mn || 0) > p.mn || (t.pd || 0) > p.pd || (t.pv || 0) >= p.pv }; }), true, null, 'cards'); if (i < 0) continue; const t = TECH[p.tech[i]];
         const tg = t.to === 'um' || t.to === 'aliado' ? await this.target(t.to) : 1; if (!tg) continue; p.mn -= t.mn || 0; p.pd -= t.pd || 0; p.pv -= t.pv || 0; this.ui();
         if (t.dmg) { await this.strike(p, t.to === 'um' ? [tg] : this.foes.filter(f => f.pv > 0), t); return; }
-        this.tip(t.name); p.cor = t.cor || '#7ef0ff'; p.pose = 'magia1'; await wait(360); p.pose = 'magia'; Sound.fx(t.fx); for (const q of t.to === 'aliado' ? [tg] : t.to === 'grupo' ? this.party.filter(q => q.pv > 0) : [p]) { Stage.fx.cura(q, t.heal ? '#9ff0a0' : t.sh ? '#7ed0ff' : '#a8b8ff'); if (t.sh) { q.shield = Math.max(q.shield, t.sh); this.pop(q, 'Escudo', '#7ef0ff'); } if (t.heal) this.heal(q, t.heal); if (t.gmn) { q.mn = Math.min(q.mmax, q.mn + t.gmn); q.pd = Math.min(6, q.pd + (t.gpd || 0)); this.pop(q, '+' + t.gmn + ' MN', '#7ef0ff'); } } this.ui(); await wait(800); p.pose = 'parado'; return;
+        this.tip(t.name); p.cor = t.cor || '#7ef0ff'; p.pose = 'magia1'; await wait(360); p.pose = 'magia'; Sound.fx(t.fx); for (const q of t.to === 'aliado' ? [tg] : t.to === 'grupo' ? this.party.filter(q => q.pv > 0) : [p]) { Stage.fx.cura(q, t.heal ? '#9ff0a0' : t.sh ? '#7ed0ff' : '#a8b8ff'); if (t.sh) { q.shield = Math.max(q.shield, Math.round(t.sh * this.escala())); this.pop(q, 'Escudo', '#7ef0ff'); } if (t.heal) this.heal(q, Math.round(t.heal * this.escala())); if (t.gmn) { q.mn = Math.min(q.mmax, q.mn + t.gmn); q.pd = Math.min(6, q.pd + (t.gpd || 0)); this.pop(q, '+' + t.gmn + ' MN', '#7ef0ff'); } } this.ui(); await wait(800); p.pose = 'parado'; return;
       }
-      if (a === 2) { const i = await this.menu(items.map(k => ({ label: ITEMS[k].name, cost: 'x' + S.inv[k], kind: 'pd', sub: ITEMS[k].desc })), true, null, 'cards'); if (i < 0) continue; const it = ITEMS[items[i]], q = await this.target('aliado'); if (!q) continue; S.inv[items[i]]--; p.pose = 'magia'; Stage.fx.cura(q, '#9ff0a0'); Sound.fx('cura'); if (it.pv) this.heal(q, it.pv); if (it.mn) { q.mn = Math.min(q.mmax, q.mn + it.mn); this.pop(q, '+' + it.mn + ' MN', '#7ef0ff'); } this.ui(); await wait(800); p.pose = 'parado'; return; }
+      if (a === 2) { const i = await this.menu(items.map(k => ({ label: ITEMS[k].name, cost: 'x' + S.inv[k], kind: 'pd', sub: ITEMS[k].desc })), true, null, 'cards'); if (i < 0) continue; const it = ITEMS[items[i]], q = await this.target('aliado'); if (!q) continue; S.inv[items[i]]--; p.pose = 'magia'; Stage.fx.cura(q, '#9ff0a0'); Sound.fx('cura'); if (it.pv) this.heal(q, Math.round(it.pv * this.escala())); if (it.mn) { q.mn = Math.min(q.mmax, q.mn + it.mn); this.pop(q, '+' + it.mn + ' MN', '#7ef0ff'); } this.ui(); await wait(800); p.pose = 'parado'; return; }
       p.guard = 1; p.pose = 'guarda'; p.pd = Math.min(6, p.pd + 1); this.pop(p, 'Defesa', '#ffe49a'); Sound.fx('bloqueio'); await wait(600); return;
     }
   },
+  escala() { return 1 + Math.max(0, S.lv - 3) * .1; },
   heal(q, n) { if (q.pv <= 0) q.pose = 'parado'; q.pv = Math.min(q.max, q.pv + n); this.pop(q, '+' + n, '#9ff0a0'); },
-  damage(f, d, k, c) { f.pv = Math.max(0, f.pv - d); f.hit = .35; f.hitN = (f.hitN || 0) + 1; f.kb = (f.k === 'colosso' ? .1 : .3) * (1 + k * .4); this.stats.maior = Math.max(this.stats.maior, d); this.pop(f, d, k === 2 ? '#ffe49a' : '#fff', k === 2 ? 'Perfeito!' : k ? 'Bom!' : ''); Stage.fx.golpe(f, c, [.6, 1, 1.7][k] * (d > 60 ? 1.3 : 1)); this.soco = k === 2 ? 1 : .5; this.congela(k === 2 ? .085 : .045); G.shake = k === 2 ? .55 : .3; },
+  damage(f, d, k, c) { f.pv = Math.max(0, f.pv - d); f.hit = .35; f.hitN = (f.hitN || 0) + 1; f.kb = (f.big ? .1 : .3) * (1 + k * .4); this.stats.maior = Math.max(this.stats.maior, d); this.pop(f, d, k === 2 ? '#ffe49a' : '#fff', k === 2 ? 'Perfeito!' : k ? 'Bom!' : ''); Stage.fx.golpe(f, c, [.6, 1, 1.7][k] * (d > 60 ? 1.3 : 1)); this.soco = k === 2 ? 1 : .5; this.congela(k === 2 ? .085 : .045); G.shake = k === 2 ? .55 : .3; },
   async strike(p, fs, t) {
     this.tip(`${t.name || 'Ataque'}: aperte quando os círculos se encontrarem!`); const mel = !t.voo && t.fx !== 'eter', n = t.hits || 1, f0 = fs[0], cor = t.cor || (t.drain ? '#ff4a5a' : mel ? '#ffc65a' : '#a48aff'); this.shot('golpe', p); p.cor = cor; const big = f0.m > 3;
     if (mel) { p.pose = 'corre'; await this.move(p, f0.x * .9 - (big ? .9 : .75), f0.z - (big ? 2.1 : 1.75), 520, { ease: 'corre' }); p.pose = 'golpe1'; } else { p.pose = 'magia1'; await wait(340); }
     for (let h = 0; h < n; h++) {
       const live = fs.filter(f => f.pv > 0); if (!live.length) break; const ms = h ? 560 : 760; if (h) p.pose = mel ? (h % 2 ? 'golpe3' : 'golpe1') : 'magia1'; if (!mel) wait(ms - (t.forma === 'raio' ? 220 : 420)).then(() => { p.pose = 'magia'; live.forEach(f => Stage.fx.voo(p, f, t.forma === 'raio' ? .24 : .44, cor, t.forma)); });
       const k = await this.timing(live[0], ms); if (mel) { p.pose = h % 2 ? 'golpe4' : 'golpe2'; this.move(p, p.x + (f0.x - p.x) * .18, p.z + .4, 130, { ease: 'sai' }); await wait(75); } if (k === 2) this.stats.perf++; Sound.fx(t.fx); if (k === 2) Sound.fx('critico');
-      for (const f of live) { const d = Math.round(t.dmg * [1, 1.2, 1.5][k] * (f.st ? 1.5 : 1) * (f.fraco === t.fx ? 1.4 : 1) * (.94 + Math.random() * .12)); if (mel) Stage.fx.corte(f, h, cor); this.damage(f, d, k, cor); if (t.fx === 'vapor') Stage.fx.vapor(f, '#f0e8f4', 18); if (t.drain) { Stage.fx.sangue(f, p); this.heal(p, Math.round(d * t.drain)); } if (!f.st && f.pv > 0) { f.p = Math.min(f.pm, f.p + t.pr + (k === 2 ? 1 : 0)); if (f.p >= f.pm) { f.st = 1; f.charging = 0; Sound.fx('vapor'); this.pop(f, f.vivo ? 'Atordoado!' : 'Pressão máxima!', '#ff9a5a'); Stage.fx.vapor(f, '#f0e8f4', 50); } } }
+      for (const f of live) { const d = Math.round(t.dmg * (1 + Math.max(0, S.lv - 3) * .1) * (this.marca === f ? 1.3 : 1) * [1, 1.2, 1.5][k] * (f.st ? 1.5 : 1) * (f.fraco === t.fx ? 1.4 : 1) * (.94 + Math.random() * .12)); if (mel) Stage.fx.corte(f, h, cor); this.damage(f, d, k, cor); if (t.fx === 'vapor') Stage.fx.vapor(f, '#f0e8f4', 18); if (t.marca) { this.marca = f; this.pop(f, 'Exposto', '#ffe49a'); } if (t.drain) { Stage.fx.sangue(f, p); this.heal(p, Math.round(d * t.drain)); } if (!f.st && f.pv > 0) { f.p = Math.min(f.pm, f.p + t.pr + (k === 2 ? 1 : 0)); if (f.p >= f.pm) { f.st = 1; f.charging = 0; Sound.fx('vapor'); this.pop(f, f.vivo ? 'Atordoado!' : 'Pressão máxima!', '#ff9a5a'); Stage.fx.vapor(f, '#f0e8f4', 50); } } }
       if (t.basic && k) p.pd = Math.min(6, p.pd + 1); this.ui(); await wait(mel ? 150 : 90); if (mel && h === n - 1) p.pose = 'golpe3'; await wait(h < n - 1 ? 90 : mel ? 260 : 380);
     }
     if (mel) { p.pose = 'salto'; await this.move(p, p.hx, p.hz, 460, { arco: .75 }); } p.pose = 'parado'; await wait(160);
   },
   async foeTurn(f) {
-    if (f.st) { this.shot('inimigo', f); this.tip(`${f.name} solta vapor e perde a vez.`); Sound.fx('vapor'); Stage.fx.vapor(f, '#f0e8f4', 60); await wait(1200); f.st = 0; f.p = 0; return; }
-    let a = f.charging ? { n: 'Fornalha aberta', d: 30, all: 1, ms: 980 } : f.acts[f.turn++ % f.acts.length]; f.charging = 0;
-    if (a.charge) { f.charging = 1; this.shot('inimigo', f); this.tip(`${f.name} acumula calor! Encha a pressão antes do próximo turno, ou defenda.`); Sound.fx('vapor'); G.shake = .4; await wait(2000); return; }
+    if (f.st) { this.shot('inimigo', f); this.tip(f.vivo ? `${f.name} perde o equilíbrio e a vez.` : `${f.name} solta vapor e perde a vez.`); Sound.fx('vapor'); Stage.fx.vapor(f, '#f0e8f4', 60); await wait(1200); f.st = 0; f.p = 0; return; }
+    let a = f.charging ? f.forn || { n: 'Fornalha aberta', d: 30, all: 1, ms: 980 } : f.acts[f.turn++ % f.acts.length]; f.charging = 0;
+    if (a.charge) { f.charging = 1; this.shot('inimigo', f); this.tip(f.junta || `${f.name} acumula calor! Encha a pressão antes do próximo turno, ou defenda.`); Sound.fx('vapor'); G.shake = .4; await wait(2000); return; }
     const live = this.party.filter(p => p.pv > 0), tg = a.all ? live : [live[Math.random() * live.length | 0]]; this.shot('defesa', tg[0]); this.tip(`${a.n}: aperte no tempo certo para bloquear!`); this.alvo = tg[0]; await wait(520); let perfect = 1; f.pose = 'arma';
     for (let h = 0; h < (a.hits || 1); h++) {
-      const alive = tg.filter(p => p.pv > 0); if (!alive.length) break; alive.forEach(p => { p.pose = 'guarda'; }); const q = alive[0], near = f.k === 'colosso' ? 2.1 : 1.25; if (!a.all) await this.move(f, q.x * .9 + .3, q.z + near + .7, 300);
+      const alive = tg.filter(p => p.pv > 0); if (!alive.length) break; alive.forEach(p => { p.pose = 'guarda'; }); const q = alive[0], near = f.big ? 2.1 : 1.25; if (!a.all) await this.move(f, q.x * .9 + .3, q.z + near + .7, 300);
       f.pose = 'arma'; const T1 = a.ms || 860, lunge = !a.all && wait(T1 - 150).then(() => { f.pose = 'ataca'; return this.move(f, q.x + .15, q.z + near, 150, { ease: 'sai' }); }); if (a.all) wait(T1 - 300).then(() => { f.pose = 'ataca'; Stage.fx.onda(f, a.cor || (f.rage ? '#ff5ac8' : f.cor || '#ff8a30')); G.shake = .5; }); const k = await this.timing(q, T1, 1); if (lunge) await lunge; if (k === 2) this.stats.bloq++; else perfect = 0;
-      for (const p of alive) { let d = Math.round(a.d * (f.forca || 1) * (f.rage ? 1.15 : 1) * [1, .6, .22][k] * (p.guard ? .5 : 1) * (.92 + Math.random() * .16)); if (p.shield) { const s = Math.min(p.shield, d); p.shield -= s; d -= s; } p.pv = Math.max(0, p.pv - d); p.hit = .35; p.hitN = (p.hitN || 0) + 1; p.kb = k ? .14 : .4; p.pose = k ? 'guarda' : 'dano'; if (k) Stage.fx.bloqueio(p, k === 2); else Stage.fx.golpe(p, f.rage ? '#ff5ac8' : '#ff8a5a', .7); if (k === 2) p.pd = Math.min(6, p.pd + 1); if (a.dreno && d) { f.pv = Math.min(f.max, f.pv + d); Stage.fx.sangue(p, f); } if (a.mn && !k && p.mn) { p.mn = Math.max(0, p.mn - a.mn); } this.pop(p, d || 'Escudo', k === 2 ? '#7ef0ff' : '#ff8a7a', p === q ? k === 2 ? 'Bloqueio perfeito!' : k ? 'Bloqueio' : '' : ''); if (p.pv <= 0) this.pop(p, 'Caiu', '#ff5a5a'); }
+      for (const p of alive) { let d = Math.round(a.d * (f.forca || 1) * (S.lv > 7 ? 1.22 : S.lv > 4 ? 1.1 : 1) * (f.rage ? 1.15 : 1) * [1, .6, .22][k] * (p.guard ? .5 : 1) * (.92 + Math.random() * .16)); if (p.shield) { const s = Math.min(p.shield, d); p.shield -= s; d -= s; } p.pv = Math.max(0, p.pv - d); p.hit = .35; p.hitN = (p.hitN || 0) + 1; p.kb = k ? .14 : .4; p.pose = k ? 'guarda' : 'dano'; if (k) Stage.fx.bloqueio(p, k === 2); else Stage.fx.golpe(p, f.rage ? '#ff5ac8' : '#ff8a5a', .7); if (k === 2) p.pd = Math.min(6, p.pd + 1); if (a.dreno && d) { f.pv = Math.min(f.max, f.pv + d); Stage.fx.sangue(p, f); } if (a.mn && !k && p.mn) { p.mn = Math.max(0, p.mn - a.mn); } this.pop(p, d || 'Escudo', k === 2 ? '#7ef0ff' : '#ff8a7a', p === q ? k === 2 ? 'Bloqueio perfeito!' : k ? 'Bloqueio' : '' : ''); if (p.pv <= 0) this.pop(p, 'Caiu', '#ff5a5a'); }
       this.congela(k === 2 ? .1 : .05); this.soco = k === 2 ? .8 : .4;
       Sound.fx(k ? 'bloqueio' : 'dano'); if (!k) G.shake = .55; this.ui(); await wait(400);
     }

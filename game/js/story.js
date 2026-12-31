@@ -17,7 +17,7 @@ const N = (who, x, y, talk, o = {}) => ({ spec: CAST[who], x: x * T, y: y * T, d
 function chest(id, x, y, what, n) { const k = 'bau_' + id; return S.flags[k] ? { img: Props.chest(), x: x * T, y: y * T } : { img: Props.chest(), x: x * T, y: y * T, h: 28, talk: async () => { S.flags[k] = 1; give(what, n); await say(null, `Havia ${n > 1 ? n + ' unidades' : 'uma unidade'} de ${ITEMS[what].name} no baú.`); } }; }
 
 function refresh() { // monta moradores, pontos de interação e objetivo para a missão atual
-  const q = S.q, m = G.map; if (!m) return; const H = S.nome, npc = [], sp = [], zn = []; G.target = null;
+  const q = S.q, m = G.map; if (!m) return; if (q >= 10) return Campanha.monta(q, m); const H = S.nome, npc = [], sp = [], zn = []; G.target = null;
   if (m.id === 'city') {
     npc.push(N('chefe', 23.4, 35.9, async () => { await say('chefe', q ? 'O último trem do dia já saiu. Quem chegou, chegou.' : `Bom retorno, ${H}. A cidade cresceu, mas a rua principal continua no mesmo lugar.`); await say('chefe', 'Sua casa fica subindo e virando à esquerda, a oeste da praça. A de porta azul.'); }));
     npc.push(N('operario', 9, 37, async () => { await say('operario', 'Três vagões de pedra de Luminise esta semana. Três! Nem na inauguração da fundição foi assim.'); await say('operario', 'E ninguém explica para onde vai tudo isso.'); }));

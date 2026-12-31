@@ -40,6 +40,7 @@ const Models = {};
   function hat(g, p) {
     const c = p.hatc; if (p.hat === 'cartola') { g.cyl(0, .4, -.01, .36, .03, 12, c); g.loft([[.42, .21, .21, 0, -.01], [.78, .235, .235, 0, -.02], [.8, .22, .22, 0, -.02]], 12, c); g.cyl(0, .43, -.01, .222, .07, 12, p.coat); g.at(.15, .47, .17, { ry: .7, s: .09 }, q => q.gear(.7, .3, 7, BRASS)); }
     if (p.hat === 'quepe') { g.loft([[.36, .245, .24], [.45, .25, .245], [.54, .3, .29, 0, .01], [.57, .27, .26, 0, .01]], 12, c); g.cyl(0, .38, 0, .256, .045, 12, BRASS); g.at(0, .39, .2, { rx: .32 }, q => q.loft([[0, .2, .16], [.02, .2, .16]], 8, IROND, { arc: [-1.4, 1.4], off: 0 }).box(0, 0, .06, .3, .02, .12, IROND)); g.disc(0, .5, .29, .045, .03, 6, BRASS); }
+    if (p.hat === 'capuz') { const A = [.78, 2 * PI - .78], R = [[-.1, .2, .19, 0, -.02], [.06, .272, .25, 0, -.015], [.28, .29, .272, 0, -.01], [.44, .235, .235, 0, -.02], [.55, .11, .12, 0, -.06], [.6, .012, .012, 0, -.1]]; g.loft(R, 16, c, { arc: A, off: 0 }); for (const a of A) g.tube(R.slice(0, 5).map(([y, x, z, , q]) => [Math.sin(a) * x, y, q + Math.cos(a) * z]), .018, shade(c, .16)); g.loft([[-.12, .24, .2, 0, -.02], [-.02, .19, .17, 0, -.02]], 14, shade(c, .06)); }
     if (p.hat === 'boina') { g.loft([[.37, .245, .24], [.43, .3, .3, 0, .01], [.5, .25, .26, 0, .02], [.54, .06, .06, 0, .01]], 9, c, { cols: (r, i) => i % 2 ? c : shade(c, .1) }); g.box(0, .37, .26, .28, .025, .14, shade(c, -.2)); }
   }
   /* ---------- Pessoa ---------- */
@@ -73,6 +74,7 @@ const Models = {};
     const head = part(rig, 'cabeca', tr, 0, .43 * TS, .005, g => g.at(0, 0, 0, { s: HS }, g => {
       const s = Q(p.skin, .1, 0, 0), sl = s; g.loft([[0, .055, .05, 0, .07], [.035, .13, .115, 0, .05], [.11, .196, .175, 0, .02], [.2, .215, .2], [.33, .218, .208], [.44, .16, .155], [.5, .03, .03]], 12, s, {}); for (const e of [-1, 1]) g.at(e * .215, .17, -.01, { rz: -e * .12 }, q => { q.ball(0, .005, 0, .058, s, 1, 12, .72); q.ball(e * .016, .005, .008, .034, Q(shade(p.skin, -.18), 0, 0, 0), 1, 10, .7); });
       face(g, p); hair(g, p); if (p.goggles) goggles(g, 1); if (p.hat) hat(g, p);
+      if (p.mascara) { const m = Q('#e4dfe6', .06, .25, 0); g.loft([[.0, .13, .2], [.06, .19, .222], [.16, .232, .236], [.28, .238, .236], [.37, .21, .216], [.41, .16, .19]], 16, m, { arc: [-.86, .86], off: 0 }); for (const e of [-1, 1]) g.at(e * .088, .212, .222, { ry: e * .38 }, q => { q.oval(0, 0, 0, .05, .022, .012, Q('#130c1a', 0, 0, 0), 18); q.oval(0, 0, .008, .02, .011, .008, Q(p.brilho || '#b48aff', 1.4, 0, 0), 12); }); g.tube([[-.092, .185, .228], [-.1, .12, .222], [-.09, .05, .206]], .008, Q(p.lagrima || '#5a3a8a', .5, 0, 0)); g.tube([[-.03, .075, .236], [0, .07, .238], [.03, .075, .236]], .005, Q('#5a4a5a')); }
     }));
     if (!p.guarda || 1) part(rig, 'olhos', head, 0, 0, 0, g => g.at(0, 0, 0, { s: HS }, q => { for (const s of [-1, 1]) q.at(s * .088, .205, .1885, { ry: s * .34, rx: -.05 }, e => { e.oval(0, 0, .012, .056, .064, .01, SKN, 20); e.tube(Array.from({ length: 7 }, (_, i) => { const a = -PI * (.1 + .8 * i / 6); return [Math.cos(a) * .054, Math.sin(a) * .03 - .012, .024]; }), .005, Q('#2a1820', 0, 0, 0)); }); })).visible = false;
     if (p.style === 'longo') part(rig, 'cabelo', head, 0, 0, 0, g => g.at(0, 0, 0, { s: HS }, q => cabeloLongo(q, p)));
@@ -93,7 +95,7 @@ const Models = {};
       }));
     }
     if (p.arma && adult) { const w = part(rig, 'arma', rig.j.maoD, 0, -.245, .02, g => weapon(g, p.arma)); w.rotation.x = PI / 2; }
-    rig.h = (hipY + .1 + .43 * TS + .5 * HS); const k = (adult ? 1.75 : p.kid ? 1.36 : 1.86) / rig.h; rig.root.scale.setScalar(k); rig.hh = rig.h * k; rig.cur = {}; return rig;
+    rig.h = (hipY + .1 + .43 * TS + .5 * HS); const k = (adult ? 1.75 : p.kid ? 1.36 : 1.86) / rig.h; rig.root.scale.setScalar(k); rig.hh = rig.h * k; rig.cur = {}; if (p.tint) rig.mat.u.uTint.value.set(p.tint); return rig;
   };
   function hand(g, c, s, tip) { g.ball(0, -.243, 0, .045, c, 1.1, 10, 1.05); const F = [[.034, .088, .013], [.012, .1, .0135], [-.011, .096, .013], [-.033, .078, .0115]]; for (const [z, l, r] of F) { g.tube([[s * .004, -.262, z], [s * .012, -.262 - l * .5, z * 1.08], [-s * .006, -.262 - l * .82, z * 1.05]], r, c, 8); g.tube([[-s * .004, -.262 - l * .78, z * 1.05], [-s * .018, -.262 - l, z]], r * .94, tip, 8); } g.tube([[-s * .012, -.225, .034], [-s * .026, -.262, .056], [-s * .03, -.298, .056]], .0145, c, 8); }
   function weapon(g, k) {
@@ -209,5 +211,32 @@ const Models = {};
   };
   // Assenta a pose na hora, sem transição (retratos e entrada em cena).
   Models.assenta = (rig, pose = 'parado', t = 0) => { for (let i = 0; i < 8; i++) Models.animate(rig, pose, t, .1); };
+  /* ---------- Espíritos ---------- */
+  // Manto que se desfaz embaixo, braços longos e um rosto vazio. o: cor, luz dos olhos, coroa, máscara e escala dos braços.
+  function espirito(o) {
+    geoSeed = o.seed || 71; const c = o.cor, c2 = shade(c, .22), ce = shade(c, -.3), L = Q(o.luz, 1.5), pele = Q(shade(c, .42), .22, 0, 0), rig = { root: new THREE.Group(), j: {}, mat: toon({ glow: 1 }), kind: 'espectro' }, body = part(rig, 'corpo', rig.root, 0, .95, 0);
+    part(rig, 'manto', body, 0, .1, 0, g => { g.loft([[-.86, .05, .05, .06, -.2], [-.6, .17, .15, .03, -.1], [-.3, .27, .22, 0, -.03], [.05, .25, .19]], 14, ce, { cap: 0 }); for (let i = 0; i < 13; i++) { const a = i * 6.283 / 13, l = .62 + (i * 7 % 5) * .07, x = Math.sin(a), z = Math.cos(a); g.mecha([x * .22, .04, z * .17], [x * .36, -l, z * .3 - .12], .1, Q(i % 3 ? c : c2, i % 3 ? .04 : .12), [x * .12, .04, z * .1], .32, 8, [x, 0, z]); } });
+    const tr = part(rig, 'tronco', body, 0, .08, 0, g => { g.loft([[-.02, .25, .19], [.2, .24, .17], [.42, .3, .19], [.54, .19, .15], [.6, .09, .09]], 14, c); for (const s of [-1, 1]) { g.mecha([s * .1, .56, .1], [s * .13, -.12, .24], .1, c2, [s * .03, .02, .08], .35); g.mecha([s * .2, .52, 0], [s * .44, .32, -.04], .13, ce, [0, .08, 0], .6); } for (let i = 0; i < 4; i++) for (const s of [-1, 1]) g.tube([[0, .4 - i * .085, .185], [s * .09, .42 - i * .085, .175], [s * .16, .37 - i * .085, .11]], .012, pele); g.ball(0, .3, .15, .055, L, 1.2, 10); });
+    part(rig, 'cabeca', tr, 0, .6, .02, g => { g.loft([[-.03, .11, .11, 0, .0], [.1, .2, .2], [.26, .23, .225, 0, -.01], [.4, .15, .17, 0, -.05], [.52, .03, .05, 0, -.13]], 16, c, { arc: [.72, 2 * PI - .72], off: 0 }); g.loft([[.0, .09, .1, 0, .04], [.09, .15, .15, 0, .03], [.2, .17, .16, 0, .02], [.3, .13, .13, 0, .01], [.36, .01, .01]], 14, o.mascara ? Q('#e4dfe6', .1, .2, 0) : Q('#120a1c', 0, 0, 0)); for (const s of [-1, 1]) g.at(s * .068, .19, .172, { ry: s * .4, rz: s * .28 }, q => { if (o.mascara) q.oval(0, 0, 0, .046, .026, .01, Q('#130c1a', 0, 0, 0), 16); q.oval(0, 0, .006, .034, o.mascara ? .012 : .017, .01, L, 14); }); if (o.mascara) g.tube([[-.07, .165, .182], [-.08, .1, .178], [-.066, .03, .14]], .009, L); for (let i = 0; i < 5; i++) { const a = PI + (i - 2) * .55; g.mecha([Math.sin(a) * .16, .3, Math.cos(a) * .16], [Math.sin(a) * .34, .34 + (i % 2) * .16, Math.cos(a) * .42], .07, i % 2 ? c2 : ce, [0, .1, 0], .5); }
+      if (o.coroa) { g.at(0, .22, -.22, q => { q.gear(.42, .05, 16, BRASS); q.ring(0, 0, .03, .3, .014, 28, L); }); } if (o.galhos) for (const s of [-1, 1]) { g.mecha([s * .12, .34, 0], [s * .42, .86, -.1], .05, '#6b4a3a', [s * .18, .02, 0], 1); g.mecha([s * .26, .56, -.04], [s * .52, .62, .06], .03, '#6b4a3a', [0, .05, 0], 1); g.mecha([s * .32, .68, -.06], [s * .26, .94, .02], .028, '#6b4a3a', [0, .02, 0], 1); } });
+    for (const s of [-1, 1]) { const n = s > 0 ? 'E' : 'D', k = o.braco || 1, a = part(rig, 'braco' + n, tr, s * .29, .46, 0, g => { g.loft([[-.36 * k, .06, .06], [-.2, .09, .09], [0, .11, .1], [.06, .05, .05]], 10, c); g.mecha([0, -.1, -.04], [s * .1, -.62 * k, -.12], .1, c2, [s * .04, 0, -.06], .35); });
+      part(rig, 'mao' + n, a, 0, -.34 * k, 0, g => { g.loft([[-.3 * k, .032, .03], [-.12, .05, .048], [0, .056, .054]], 10, c2); g.ball(0, -.33 * k, 0, .05, pele, 1.2, 10); for (let i = -1; i < 3; i++) g.mecha([0, -.35 * k, i * .025 - .01], [-s * .04, -.35 * k - .24, i * .05 - .02], .02, pele, [s * .06, 0, i * .02], .9); }); }
+    rig.h = rig.hh = 2.05; rig.semSombra = 0; rig.cur = {}; return rig;
+  }
+  Models.espectro = () => espirito({ cor: '#3f6f86', luz: '#8affe8' });
+  Models.lamento = () => espirito({ cor: '#5a3f7a', luz: '#ff8ae0', seed: 73, braco: 1.12 });
+  Models.guardiao = () => espirito({ cor: '#4d5a3a', luz: '#c8ff9a', coroa: 1, seed: 74, braco: 1.1 });
+  Models.galhada = () => espirito({ cor: '#2f5a4a', luz: '#ffd27a', galhos: 1, seed: 75 });
+  Models.voltou = () => espirito({ cor: '#2a1c3a', luz: '#ff4ac0', mascara: 1, coroa: 1, seed: 76, braco: 1.3 });
+  // Vaga: um espírito pequeno que mora em uma lanterna.
+  Models.vaga = () => {
+    geoSeed = 31; const rig = { root: new THREE.Group(), j: {}, mat: toon({ glow: 1 }), kind: 'espectro' }, b = part(rig, 'corpo', rig.root, 0, .82, 0), L = Q('#8affd8', 1.3);
+    part(rig, 'cabeca', b, 0, 0, 0, g => { g.loft([[-.2, .14, .14], [-.15, .17, .17], [-.13, .15, .15]], 12, BRASS); g.loft([[.17, .15, .15], [.2, .18, .18], [.27, .09, .09], [.31, .03, .03]], 12, BRASS); for (let i = 0; i < 6; i++) { const a = i * PI / 3; g.tube([[Math.sin(a) * .145, -.13, Math.cos(a) * .145], [Math.sin(a) * .175, .02, Math.cos(a) * .175], [Math.sin(a) * .145, .18, Math.cos(a) * .145]], .011, BRASSD); } g.ring(0, .36, 0, .055, .012, 18, BRASS); g.loft([[-.12, .06, .06], [-.03, .125, .125], [.07, .1, .1], [.16, .012, .012, .02]], 14, L); for (const s of [-1, 1]) g.oval(s * .045, .0, .13, .018, .028, .01, Q('#12302c', 0, 0, 0), 12); });
+    part(rig, 'manto', b, 0, -.2, 0, g => { for (let i = 0; i < 6; i++) { const a = i * PI / 3 + .4; g.mecha([Math.sin(a) * .08, 0, Math.cos(a) * .08], [Math.sin(a) * .16, -.34 - (i % 2) * .1, Math.cos(a) * .16 - .06], .045, Q('#5ad8c0', .5), [Math.sin(a) * .06, 0, Math.cos(a) * .06], .4); } }); rig.h = rig.hh = 1.25; rig.cur = {}; return rig;
+  };
+  Models.broca = () => {
+    const rig = Models.colosso(); geoSeed = 45; part(rig, 'perfuratriz', rig.j.maoD, 0, -.5, 0, g => { g.cyl(0, -.1, 0, .3, .2, 12, BRASS); g.loft([[-.95, .02, .02], [-.6, .15, .15], [-.1, .3, .3]], 14, STEEL); for (let i = 0; i < 26; i++) { const k = i / 26, a = i * .75, R0 = .31 * (1 - k * .92) + .015; g.at(Math.sin(a) * R0, -.1 - k * .8, Math.cos(a) * R0, { ry: a }, q => q.box(0, -.03, 0, .1 * (1.2 - k), .05, .07, IROND, .01)); } });
+    part(rig, 'cristais', rig.j.tronco, 0, .9, -.3, g => { for (const [x, y, z, a, r] of [[0, 0, 0, .75, .12], [-.28, -.1, .02, .5, .09], [.3, -.08, 0, .55, .09], [-.12, .02, -.16, .45, .07], [.16, 0, -.14, .4, .07]]) g.spike([x, y, z], [x * 1.7, y + a, z - .25], r, Q('#ff5ac8', 1.1), 6); }); return rig;
+  };
   Models.make = (d, adult) => typeof d === 'string' ? Models[d]() : Models.person(d, adult);
 }

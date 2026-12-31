@@ -1,7 +1,7 @@
 // Motor: entrada, diálogos, mapa, movimento e marcadores.
 const $ = id => document.getElementById(id);
 const G = { mode: 'title', W: 480, H: 270, t: 0, scene: null, hero: { x: 0, y: 0, dir: 0, walk: 0, path: null, goal: null }, npcs: [], followers: [], trail: [], parts: [], maps: {}, map: null, busy: 0, shake: 0, flash: 0, keys: {}, onKey: null, onTap: null };
-const NEW = () => ({ nome: '', look: { skin: 1, hair: 6, style: 4, coat: 6 }, q: 0, map: 'city', x: 26 * 16, y: 36 * 16, lamps: [0, 0, 0], inv: { tonico: 2, cha: 1 }, flags: {}, lv: 1 });
+const NEW = () => ({ nome: '', look: { skin: 1, hair: 6, style: 4, coat: 6 }, q: 0, map: 'city', x: 26 * 16, y: 36 * 16, lamps: [0, 0, 0], inv: { tonico: 2, cha: 1 }, flags: {}, lv: 1, tem: [], grupo: [], v: [0, 0, 0] });
 let S = NEW();
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const tela = $('tela'), view = tela.getContext('2d');
@@ -84,13 +84,13 @@ function findPath(tx, ty) {
   const livre = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3); for (let i = 1; i <= n; i++) { const x = lerp(a[0], b[0], i / n) / 8 | 0, y = (lerp(a[1], b[1], i / n) - 2) / 8 | 0; if (busy[y * gw + x]) return false; } return true; }, o = []; let a = [G.hero.x, G.hero.y]; for (let i = 0; i < p.length;) { let j = Math.min(p.length - 1, i + 40); while (j > i && !livre(a, p[j])) j--; o.push(a = p[j]); i = j + 1; } return o;
 }
 const spots = () => [...G.npcs.filter(n => n.talk), ...(G.spots || [])];
-const near = s => Math.hypot(s.x - G.hero.x, (s.y - G.hero.y) * 1.2) < (s.r || 26);
+const near = s => Math.hypot(s.x - G.hero.x, (s.y - G.hero.y) * 1.05) < (s.r || 28);
 const nearest = () => spots().filter(near).sort((a, b) => Math.hypot(a.x - G.hero.x, a.y - G.hero.y) - Math.hypot(b.x - G.hero.x, b.y - G.hero.y))[0];
 async function run(fn) { if (G.busy) return; G.busy++; G.hero.path = null; G.hero.goal = null; held = null; try { await fn(); } finally { G.busy--; } refresh(); save(); }
 function doTalk(s) { const h = G.hero; if (s.spec) { const dx = h.x - s.x, dy = h.y - s.y; s.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 3) : dy > 0 ? 0 : 1; s.hold = 1; } const dx = s.x - h.x, dy = s.y - h.y; h.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 3) : dy > 0 ? 0 : 1; h.olhar = Math.atan2(dx, dy); if (s.spec) s.olhar = Math.atan2(-dx, -dy); run(async () => { await s.talk(s); s.hold = 0; s.olhar = undefined; }); }
 function tryTalk() { const s = nearest(); if (s) doTalk(s); }
 async function goMap(id, x, y, dir = 0) { G.busy++; Sound.fx('porta'); await fade(1, 280); enter(id, x, y, dir); await fade(0, 280); G.busy--; }
-function enter(id, x, y, dir = 0) { G.map = getMap(id); S.map = id; Object.assign(G.hero, { x, y, dir, path: null, goal: null, walk: 0, vx: 0, vy: 0, olhar: undefined }); G.trail = []; G.followers.forEach(f => { f.x = x; f.y = y; }); G.parts = []; G.mode = 'world'; refresh(); }
+function enter(id, x, y, dir = 0) { G.map = getMap(id); S.map = id; Object.assign(G.hero, { x, y, dir, path: null, goal: null, walk: 0, vx: 0, vy: 0, olhar: undefined }); G.trail = []; G.followers.forEach((f, i) => { const m = G.map, fx = x + (i ? 15 : -15), fy = y - (dir ? -3 : 5), livre = fx > 0 && fy > 0 && !m.grid[((fy - 2) / 8 | 0) * m.gw + (fx / 8 | 0)]; f.x = livre ? fx : x; f.y = livre ? fy : y; }); G.parts = []; G.mode = 'world'; refresh(); }
 function stepTo(o, tx, ty, v) { const dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy); if (d <= v) { o.x = tx; o.y = ty; return true; } o.x += dx / d * v; o.y += dy / d * v; o.dir = Math.abs(dx) > Math.abs(dy) * .9 ? (dx > 0 ? 2 : 3) : dy > 0 ? 0 : 1; o.olhar = undefined; return false; }
 async function walkTo(o, x, y, sp = 78) { return new Promise(r => { o.auto = { x, y, sp, r }; }); }
 
@@ -134,5 +134,5 @@ function frame(now) {
 
 /* ---------- Salvar ---------- */
 const KEY = 'rpg-steampunk-1';
-function save() { if (G.mode !== 'world' || S.q > 7) return; S.x = Math.round(G.hero.x); S.y = Math.round(G.hero.y); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* sem armazenamento: o jogo segue sem salvar */ } }
+function save() { if (G.mode !== 'world' || S.q === 7) return; S.x = Math.round(G.hero.x); S.y = Math.round(G.hero.y); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* sem armazenamento: o jogo segue sem salvar */ } }
 function stored() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.nome && Maps[s.map] ? { ...NEW(), ...s } : null; } catch (e) { return null; } }
