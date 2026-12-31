@@ -1,6 +1,12 @@
 # Geografia
 
-**Status:** primeira região definida, mapa a desenvolver
+**Status:** continente e primeira região definidos, mapa a desenvolver
+
+## O grande continente
+
+A maior parte da humanidade vive em um único continente, dividido entre países, culturas e civilizações diferentes. Existem outras terras além dele, mas pouco se sabe sobre elas.
+
+Os principais territórios são conhecidos. Entre eles, porém, há grandes regiões sem mapa completo, e expedições partem o tempo todo para explorá-las.
 
 ## A região perdida
 
@@ -29,5 +35,6 @@ Existem outros pontos no mundo onde a membrana está enfraquecendo. Poucas pesso
 ## Em aberto
 
 - Nomes da região perdida e da cidade próxima.
-- Continentes, países, rotas e mapa geral.
+- Países, fronteiras, rotas e mapa geral.
+- O que existe nas outras terras.
 - Onde surgem as pedras de Luminise.

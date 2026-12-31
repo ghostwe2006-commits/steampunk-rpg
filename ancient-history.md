@@ -36,4 +36,5 @@ Em uma região avançada e de membrana frágil, o excesso de magia proibida, pri
 
 - Quem construiu o artefato encontrado pelos exploradores, e se ele é uma das cinco relíquias.
 - O que aconteceu com aquela civilização e há quanto tempo.
+- Há quanto tempo a humanidade usa magia.
 - Datas e duração de cada era.

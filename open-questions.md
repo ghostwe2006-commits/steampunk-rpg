@@ -15,6 +15,7 @@
 - [ ] Portadores de Éter e Luminise.
 - [ ] Companheiros e antagonistas.
 - [ ] Relação entre a entidade Medo e o fenômeno MEDO.
-- [ ] Países, governos, culturas e mapa.
+- [ ] Países, governos, culturas e mapa do continente.
+- [ ] Há quanto tempo a humanidade usa magia.
 - [ ] Outros mundos.
 - [ ] Atos, missões, clímax e finais.

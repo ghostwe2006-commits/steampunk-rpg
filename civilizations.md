@@ -4,7 +4,11 @@
 
 ## Um mundo de cidades e máquinas
 
-As cidades cresceram em torno da indústria. Onde há pedras de Luminise, há máquinas mágicas, riqueza e influência. Onde elas faltam, a vida depende da tecnologia convencional.
+A humanidade é milenar e vive uma grande expansão industrial. As cidades cresceram em torno da indústria, com trens, elevadores mecânicos, dirigíveis, fábricas, laboratórios e bairros operários. A referência visual é Arcane.
+
+Esse avanço veio primeiro da engenharia. A magia chegou às máquinas depois e mudou a economia e a sociedade.
+
+Onde há pedras de Luminise, há máquinas mágicas, riqueza e influência. Onde elas faltam, a vida depende da tecnologia convencional.
 
 Quem nasce capaz de manipular o Éter pode estudar em academias de magia.
 
@@ -16,7 +20,7 @@ Quem nasce capaz de manipular o Éter pode estudar em academias de magia.
 
 ## Expedições
 
-Depois da catástrofe, começaram as expedições para entender o que aconteceu.
+Explorar regiões sem mapa já era comum. Depois da catástrofe, surgiram expedições para entender o que aconteceu.
 
 - **Oficiais:** organizadas por governos, com pesquisadores, combatentes e especialistas.
 - **Independentes:** formadas por iniciativa própria.
